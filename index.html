@@ -5,18 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#00f0ff">
-  <title>ApexDex — GT Telemetry</title>
+<title>ApexDex — GT Telemetry</title>
 <style>
   :root {
     --bg-primary: #060913;
     --bg-surface: #0f1423;
-    --bg-card: rgba(15, 20, 35, 0.78);
+    --bg-card: rgba(15, 20, 35, 0.82);
     --text-primary: #f0f4ff;
     --text-secondary: #8b9bb4;
     --accent-cyan: #00f0ff;
     --accent-magenta: #ff007a;
     --accent-lime: #10b981;
     --accent-amber: #f59e0b;
+    --accent-violet: #a855f7;
     --border-subtle: rgba(0, 240, 255, 0.18);
   }
 
@@ -37,10 +38,9 @@
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     min-height: 100vh;
     overflow-x: hidden;
-    padding-bottom: 90px;
+    padding-bottom: 96px;
   }
 
-  /* Micro-carbono sutil */
   body::before {
     content: '';
     position: fixed;
@@ -52,7 +52,7 @@
   }
 
   .hidden-util {
-    display: none;
+    display: none !important;
   }
 
   .app-container {
@@ -63,7 +63,7 @@
     padding: 16px;
   }
 
-  /* Cabecera estilo Telemetría GT */
+  /* Cabecera GT Telemetry */
   header {
     display: flex;
     justify-content: space-between;
@@ -73,8 +73,8 @@
     -webkit-backdrop-filter: blur(16px);
     border: 1px solid var(--border-subtle);
     border-radius: 16px;
-    padding: 12px 16px;
-    margin-bottom: 16px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
   }
 
@@ -93,20 +93,20 @@
     align-items: center;
     justify-content: center;
     font-weight: 900;
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     color: #060913;
     box-shadow: 0 0 16px rgba(0, 240, 255, 0.35);
   }
 
   .brand-title {
     font-weight: 800;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     letter-spacing: -0.02em;
     text-transform: uppercase;
   }
 
   .brand-subtitle {
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     color: var(--accent-cyan);
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -121,25 +121,26 @@
   .pill {
     padding: 4px 8px;
     border-radius: 8px;
-    font-size: 0.7rem;
+    font-size: 0.66rem;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.1);
     color: var(--text-secondary);
+    white-space: nowrap;
   }
 
   .pill.active {
     background: rgba(16, 185, 129, 0.18);
     color: var(--accent-lime);
-    border-color: rgba(16, 185, 129, 0.4);
+    border-color: rgba(16, 185, 129, 0.45);
   }
 
   .pill.offline {
     background: rgba(245, 158, 11, 0.18);
     color: var(--accent-amber);
-    border-color: rgba(245, 158, 11, 0.4);
+    border-color: rgba(245, 158, 11, 0.45);
   }
 
   /* Visor de cámara */
@@ -152,12 +153,12 @@
     background: #000;
     border: 1px solid var(--border-subtle);
     box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
-    margin-bottom: 20px;
+    margin-bottom: 14px;
     transition: border-color 0.25s ease, box-shadow 0.25s ease;
   }
 
   .camera-viewport.auto-scanning {
-    border-color: rgba(255, 0, 122, 0.75);
+    border-color: rgba(255, 0, 122, 0.8);
     box-shadow: 0 0 28px rgba(255, 0, 122, 0.35);
   }
 
@@ -165,14 +166,24 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    display: block;
   }
 
-  /* Capa superpuesta láser */
+  #detectionCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+  }
+
   .laser-overlay {
     position: absolute;
     inset: 0;
     pointer-events: none;
     overflow: hidden;
+    z-index: 2;
   }
 
   .laser-beam {
@@ -188,7 +199,8 @@
   .camera-viewport.auto-scanning .laser-beam {
     background: linear-gradient(90deg, transparent, var(--accent-magenta), transparent);
     box-shadow: 0 0 18px var(--accent-magenta);
-    animation-duration: 1.1s;
+    animation-duration: 1.3s;
+    opacity: 0.7;
   }
 
   @keyframes scanLaser {
@@ -230,14 +242,13 @@
     z-index: 5;
     padding: 5px 12px;
     border-radius: 99px;
-    font-size: 0.68rem;
+    font-size: 0.67rem;
     font-weight: 700;
-    letter-spacing: 0.03em;
     white-space: nowrap;
-    max-width: calc(100% - 28px);
+    max-width: calc(100% - 24px);
     overflow: hidden;
     text-overflow: ellipsis;
-    background: rgba(6, 9, 19, 0.78);
+    background: rgba(6, 9, 19, 0.84);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
     border: 1px solid rgba(0, 240, 255, 0.35);
@@ -256,7 +267,7 @@
   }
 
   .camera-flash.is-flashing {
-    opacity: 0.85;
+    opacity: 0.82;
     transition: none;
   }
 
@@ -264,7 +275,7 @@
   .camera-controls {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
-    gap: 12px;
+    gap: 10px;
     align-items: center;
     background: var(--bg-card);
     backdrop-filter: blur(16px);
@@ -272,58 +283,55 @@
     border: 1px solid var(--border-subtle);
     border-radius: 16px;
     padding: 12px;
-    margin-bottom: 24px;
+    margin-bottom: 14px;
   }
 
   .pill-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 10px 10px;
+    gap: 4px;
+    padding: 10px 8px;
     border-radius: 12px;
-    font-size: 0.74rem;
+    font-size: 0.7rem;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
     cursor: pointer;
     border: 1px solid rgba(0, 240, 255, 0.3);
     background: rgba(0, 240, 255, 0.08);
     color: var(--accent-cyan);
-    transition: all 0.25s ease;
+    transition: all 0.2s ease;
   }
 
   .pill-toggle.off-warn {
     border-color: rgba(255, 184, 0, 0.9);
-    background: rgba(255, 152, 0, 0.24);
+    background: rgba(255, 152, 0, 0.22);
     color: #ffd470;
-    box-shadow: 0 0 14px rgba(255, 184, 0, 0.35);
+    box-shadow: 0 0 12px rgba(255, 184, 0, 0.3);
   }
 
   .pill-toggle.torch-on {
     border-color: rgba(255, 255, 255, 0.9);
-    background: rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.22);
     color: #fff;
-    box-shadow: 0 0 16px rgba(255, 255, 255, 0.45);
   }
 
   .shutter-btn {
-    width: 68px;
-    height: 68px;
+    width: 64px;
+    height: 64px;
     border-radius: 50%;
     background: radial-gradient(circle at 30% 30%, #fff, var(--accent-cyan));
     border: 4px solid var(--bg-primary);
-    box-shadow: 0 0 24px rgba(0, 240, 255, 0.5);
+    box-shadow: 0 0 22px rgba(0, 240, 255, 0.5);
     cursor: pointer;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    transition: transform 0.12s ease;
   }
 
   .shutter-btn:active {
     transform: scale(0.92);
-    box-shadow: 0 0 12px rgba(0, 240, 255, 0.75);
   }
 
-  /* Selector modo captura */
   .mode-selector {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -332,13 +340,13 @@
     padding: 4px;
     border-radius: 12px;
     border: 1px solid rgba(255, 255, 255, 0.08);
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
 
   .mode-option {
     padding: 10px;
     border-radius: 8px;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 800;
     text-transform: uppercase;
     text-align: center;
@@ -355,11 +363,11 @@
     box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
   }
 
-  /* Tarjetas del Garaje */
+  /* Garaje */
   .garage-section {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
   }
 
   .filter-bar {
@@ -370,16 +378,15 @@
   }
 
   .filter-chip {
-    padding: 6px 14px;
+    padding: 6px 13px;
     border-radius: 99px;
-    font-size: 0.75rem;
+    font-size: 0.73rem;
     font-weight: 700;
     border: 1px solid rgba(255, 255, 255, 0.1);
     background: rgba(255, 255, 255, 0.04);
     color: var(--text-secondary);
     cursor: pointer;
     white-space: nowrap;
-    transition: all 0.2s ease;
   }
 
   .filter-chip.active {
@@ -401,13 +408,20 @@
     border: 1px solid var(--border-subtle);
     border-radius: 18px;
     overflow: hidden;
-    position: relative;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    transition: transform 0.25s ease, border-color 0.25s ease;
   }
 
   .car-card.unverified {
     border-color: rgba(245, 158, 11, 0.45);
+  }
+
+  .car-card.rarity-legendario {
+    border-color: rgba(245, 158, 11, 0.75);
+    box-shadow: 0 10px 28px rgba(245, 158, 11, 0.16);
+  }
+
+  .car-card.rarity-epico {
+    border-color: rgba(168, 85, 247, 0.65);
   }
 
   .card-img-wrap {
@@ -436,80 +450,131 @@
       radial-gradient(circle at 80% 80%, rgba(255, 0, 122, 0.12), transparent 60%),
       #0a1020;
     color: var(--text-secondary);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 
-  .card-header-badge {
+  .card-badges-left {
     position: absolute;
     top: 10px;
     left: 10px;
-    padding: 4px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    max-width: 65%;
+  }
+
+  .card-header-badge {
+    padding: 4px 8px;
     border-radius: 6px;
-    font-size: 0.68rem;
+    font-size: 0.63rem;
     font-weight: 800;
-    letter-spacing: 0.06em;
-    background: rgba(0, 0, 0, 0.75);
+    letter-spacing: 0.04em;
+    background: rgba(0, 0, 0, 0.78);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
     border: 1px solid rgba(16, 185, 129, 0.55);
     color: var(--accent-lime);
   }
 
-  .car-card.unverified .card-header-badge {
+  .card-header-badge.warn {
     border-color: rgba(245, 158, 11, 0.65);
     color: var(--accent-amber);
   }
 
-  .card-delete-btn {
+  .card-header-badge.plate {
+    border-color: rgba(0, 240, 255, 0.55);
+    color: var(--accent-cyan);
+  }
+
+  .card-actions-top {
     position: absolute;
     top: 10px;
     right: 10px;
-    width: 28px;
+    display: flex;
+    gap: 5px;
+  }
+
+  .card-icon-btn {
     height: 28px;
-    border-radius: 50%;
+    padding: 0 9px;
+    border-radius: 99px;
     border: 1px solid rgba(255, 255, 255, 0.25);
-    background: rgba(0, 0, 0, 0.7);
+    background: rgba(0, 0, 0, 0.74);
     color: var(--text-primary);
-    font-size: 1rem;
-    line-height: 1;
+    font-size: 0.7rem;
+    font-weight: 700;
     cursor: pointer;
   }
 
-  .card-body {
-    padding: 16px;
+  .card-icon-btn.rev {
+    border-color: rgba(255, 0, 122, 0.6);
+    color: #ff8bc2;
   }
 
-  .car-title {
-    font-size: 1.2rem;
-    font-weight: 800;
+  .card-icon-btn.delete {
+    width: 28px;
+    padding: 0;
+    font-size: 1rem;
+  }
+
+  .card-body {
+    padding: 14px 16px 16px;
+  }
+
+  .card-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
     margin-bottom: 4px;
   }
 
-  .car-meta {
-    font-size: 0.8rem;
+  .car-title {
+    font-size: 1.08rem;
+    font-weight: 800;
+  }
+
+  .rarity-tag {
+    font-size: 0.62rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 7px;
+    border-radius: 99px;
+    white-space: nowrap;
+    border: 1px solid rgba(255, 255, 255, 0.2);
     color: var(--text-secondary);
-    margin-bottom: 12px;
+  }
+
+  .rarity-tag.legendario { color: #fcd34d; border-color: rgba(245, 158, 11, 0.8); background: rgba(245, 158, 11, 0.14); }
+  .rarity-tag.epico { color: #d8b4fe; border-color: rgba(168, 85, 247, 0.8); background: rgba(168, 85, 247, 0.14); }
+  .rarity-tag.raro { color: var(--accent-cyan); border-color: rgba(0, 240, 255, 0.6); background: rgba(0, 240, 255, 0.12); }
+  .rarity-tag.comun { color: var(--accent-lime); border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.1); }
+
+  .car-meta {
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
   }
 
   .specs-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    background: rgba(0, 0, 0, 0.3);
-    padding: 12px;
+    background: rgba(0, 0, 0, 0.32);
+    padding: 10px 12px;
     border-radius: 12px;
   }
 
   .spec-item {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
   }
 
   .spec-label {
     color: var(--text-secondary);
-    font-size: 0.68rem;
+    font-size: 0.62rem;
     text-transform: uppercase;
     margin-bottom: 2px;
   }
@@ -519,18 +584,249 @@
     color: var(--accent-cyan);
   }
 
-  /* Modal vista previa captura */
+  /* Paneles dinámicos (Duelos, Quiz, Stats, Backups) */
+  .panel-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 16px;
+    color: var(--text-primary);
+    margin-bottom: 14px;
+  }
+
+  .panel-title {
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: var(--accent-cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+  }
+
+  .panel-sub {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+
+  .btn-ui {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--accent-cyan);
+    background: rgba(0, 240, 255, 0.14);
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-ui.primary {
+    background: var(--accent-cyan);
+    color: var(--bg-primary);
+  }
+
+  .btn-ui.warn {
+    border-color: var(--accent-amber);
+    background: rgba(245, 158, 11, 0.14);
+    color: #fcd34d;
+  }
+
+  .btn-ui.magenta {
+    border-color: var(--accent-magenta);
+    background: rgba(255, 0, 122, 0.16);
+    color: #ff99ca;
+  }
+
+  .btn-ui:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .select-ui, .input-ui {
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(0, 0, 0, 0.42);
+    color: var(--text-primary);
+    font-size: 0.84rem;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  /* Drag Strip */
+  .duel-pickers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .drag-lights {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 10px 0 12px;
+  }
+
+  .light-bulb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .light-bulb.red { background: #ef4444; box-shadow: 0 0 12px #ef4444; }
+  .light-bulb.amber { background: #f59e0b; box-shadow: 0 0 12px #f59e0b; }
+  .light-bulb.green { background: #10b981; box-shadow: 0 0 14px #10b981; }
+
+  .drag-lane {
+    background: rgba(0, 0, 0, 0.42);
+    border: 1px dashed rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+
+  .drag-lane-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.74rem;
+    margin-bottom: 6px;
+  }
+
+  .drag-track {
+    position: relative;
+    height: 22px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+  }
+
+  .drag-car-bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, rgba(0, 240, 255, 0.35), var(--accent-cyan));
+  }
+
+  .drag-car-bar.lane-b {
+    background: linear-gradient(90deg, rgba(255, 0, 122, 0.35), var(--accent-magenta));
+  }
+
+  /* Quiz */
+  .quiz-option {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-primary);
+    text-align: left;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .quiz-option.correct { border-color: var(--accent-lime); background: rgba(16, 185, 129, 0.22); }
+  .quiz-option.wrong { border-color: var(--accent-magenta); background: rgba(255, 0, 122, 0.18); }
+
+  /* Stats & Achievements */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .stat-box {
+    padding: 10px 6px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.32);
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 1.2rem;
+    font-weight: 800;
+  }
+
+  .stat-lbl {
+    font-size: 0.65rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+  }
+
+  .bar-row {
+    margin-bottom: 8px;
+    font-size: 0.74rem;
+  }
+
+  .bar-row-head {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 3px;
+  }
+
+  .bar-track {
+    height: 7px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--accent-cyan);
+  }
+
+  .ach-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .ach-item {
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.25);
+    opacity: 0.55;
+  }
+
+  .ach-item.unlocked {
+    opacity: 1;
+    border-color: rgba(16, 185, 129, 0.55);
+    background: rgba(16, 185, 129, 0.1);
+  }
+
+  .ach-name {
+    font-size: 0.75rem;
+    font-weight: 800;
+    margin-bottom: 2px;
+  }
+
+  .ach-desc {
+    font-size: 0.66rem;
+    color: var(--text-secondary);
+  }
+
+  /* Modal vista previa / edición / matrícula */
   .modal-backdrop {
     position: fixed;
     inset: 0;
     z-index: 200;
-    background: rgba(4, 7, 15, 0.84);
+    background: rgba(4, 7, 15, 0.88);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: 14px;
+    overflow-y: auto;
   }
 
   .modal-backdrop.open {
@@ -540,10 +836,12 @@
   .capture-modal {
     width: 100%;
     max-width: 440px;
+    max-height: 92vh;
+    overflow-y: auto;
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
     border-radius: 20px;
-    padding: 16px;
+    padding: 15px;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
   }
 
@@ -551,66 +849,94 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     margin-bottom: 10px;
   }
 
   .modal-title {
-    font-size: 0.98rem;
+    font-size: 0.94rem;
     font-weight: 800;
     color: var(--accent-cyan);
     text-transform: uppercase;
-    letter-spacing: 0.04em;
   }
 
   .modal-img-wrap {
     width: 100%;
-    aspect-ratio: 16 / 10;
+    min-height: 120px;
     border-radius: 12px;
     overflow: hidden;
     background: #000;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
     border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .modal-img-wrap img {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: auto;
     display: block;
+  }
+
+  #plateCanvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  .plate-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .quality-bar {
+    font-size: 0.72rem;
+    padding: 7px 10px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-secondary);
+  }
+
+  .quality-bar.ok {
+    border-color: rgba(16, 185, 129, 0.55);
+    background: rgba(16, 185, 129, 0.12);
+    color: #6ee7b7;
+  }
+
+  .quality-bar.bad {
+    border-color: rgba(245, 158, 11, 0.65);
+    background: rgba(245, 158, 11, 0.14);
+    color: #fcd34d;
   }
 
   .modal-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 8px;
     margin-top: 8px;
   }
 
   .modal-field label {
     display: block;
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     color: var(--text-secondary);
     text-transform: uppercase;
     margin-bottom: 4px;
     font-weight: 700;
   }
 
-  .modal-field input {
-    width: 100%;
-    padding: 9px 10px;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(0, 0, 0, 0.35);
-    color: var(--text-primary);
-    font-size: 0.88rem;
-    user-select: text;
-    -webkit-user-select: text;
-  }
-
   .modal-msg {
     min-height: 18px;
     margin-top: 8px;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: var(--accent-amber);
   }
 
@@ -621,41 +947,27 @@
     margin-top: 10px;
   }
 
-  .modal-btn {
-    padding: 10px 12px;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    background: rgba(255, 255, 255, 0.06);
-    color: var(--text-primary);
-    font-size: 0.8rem;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .modal-btn.primary {
+  .modal-actions .full {
     grid-column: 1 / -1;
-    background: var(--accent-cyan);
-    color: var(--bg-primary);
-    border-color: var(--accent-cyan);
   }
 
   /* Dock inferior flotante */
   .floating-dock {
     position: fixed;
-    bottom: 16px;
+    bottom: 14px;
     left: 50%;
     transform: translateX(-50%);
-    width: calc(100% - 32px);
-    max-width: 440px;
-    background: rgba(15, 20, 35, 0.88);
+    width: calc(100% - 28px);
+    max-width: 448px;
+    background: rgba(15, 20, 35, 0.92);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     border: 1px solid var(--border-subtle);
     border-radius: 99px;
-    padding: 8px 12px;
+    padding: 8px 10px;
     display: flex;
     justify-content: space-around;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.85);
     z-index: 100;
   }
 
@@ -690,91 +1002,117 @@
       </div>
     </div>
     <div class="status-pills">
-      <span class="pill active" id="gpsStatus">ONLINE</span>
-      <span class="pill" id="aiStatus">VISION AI</span>
+      <span class="pill active" id="netStatus">ONLINE</span>
+      <span class="pill" id="aiStatus">MANUAL</span>
     </div>
   </header>
 
-  <!-- Visor de Cámara -->
-  <div class="camera-viewport" id="cameraViewport">
-    <video id="videoFeed" autoplay playsinline muted></video>
-    <div class="laser-overlay">
-      <div class="laser-beam"></div>
-      <div class="corner-brackets">
-        <span></span><span></span><span></span><span></span>
+  <!-- Bloque Escáner (visible en pestaña Garaje) -->
+  <section id="scannerSection">
+    <div class="camera-viewport" id="cameraViewport">
+      <video id="videoFeed" autoplay playsinline muted></video>
+      <canvas id="detectionCanvas"></canvas>
+      <div class="laser-overlay">
+        <div class="laser-beam"></div>
+        <div class="corner-brackets">
+          <span></span><span></span><span></span><span></span>
+        </div>
       </div>
+      <div class="hud-status" id="hudStatus">Iniciando cámara...</div>
+      <div class="camera-flash" id="cameraFlash"></div>
     </div>
-    <div class="hud-status" id="hudStatus">Iniciando cámara...</div>
-    <div class="camera-flash" id="cameraFlash"></div>
-  </div>
 
-  <canvas id="captureCanvas" class="hidden-util"></canvas>
-  <input type="file" id="photoFallbackInput" accept="image/*" capture="environment" class="hidden-util">
+    <canvas id="captureCanvas" class="hidden-util"></canvas>
+    <input type="file" id="photoFallbackInput" accept="image/*" capture="environment" class="hidden-util">
 
-  <!-- Controles de Captura -->
-  <div class="camera-controls">
-    <button type="button" class="pill-toggle active" id="antiFakeToggle">
-      <span id="antiFakeIndicator">✓ ANTI-FAKE ON</span>
-    </button>
-    <button type="button" class="shutter-btn" id="shutterBtn" aria-label="Capturar foto"></button>
-    <button type="button" class="pill-toggle" id="torchToggle">LINTR</button>
-  </div>
+    <div class="camera-controls">
+      <button type="button" class="pill-toggle active" id="antiFakeToggle">
+        <span id="antiFakeIndicator">✓ ANTI-FAKE ON</span>
+      </button>
+      <button type="button" class="shutter-btn" id="shutterBtn" aria-label="Capturar foto"></button>
+      <button type="button" class="pill-toggle" id="torchToggle">LINTR</button>
+    </div>
 
-  <!-- Selector Modo Auto / Manual -->
-  <div class="mode-selector">
-    <button type="button" class="mode-option active" id="modeManual">Manual (Clic)</button>
-    <button type="button" class="mode-option" id="modeAuto">Auto-Detección</button>
-  </div>
+    <div class="mode-selector">
+      <button type="button" class="mode-option active" id="modeManual">Manual (Clic)</button>
+      <button type="button" class="mode-option" id="modeAuto">Auto-Detección</button>
+    </div>
+  </section>
 
   <!-- Garaje / Lista de Coches -->
-  <section class="garage-section">
+  <section class="garage-section" id="garageSection">
     <div class="filter-bar">
       <button type="button" class="filter-chip active" data-filter="all">Todas</button>
       <button type="button" class="filter-chip" data-filter="verified">Verificadas</button>
-      <button type="button" class="filter-chip" data-filter="unverified">Sin Anti-Fake</button>
+      <button type="button" class="filter-chip" data-filter="unverified">Sin verificar</button>
+      <button type="button" class="filter-chip" data-filter="pending">Pendiente IA</button>
     </div>
-    <div id="garageList">
-      <!-- Las tarjetas se generan dinámicamente aquí -->
-    </div>
+    <div id="garageList"></div>
   </section>
+
+  <!-- Vistas dinámicas -->
+  <section id="dynamicTabPanel" class="hidden-util"></section>
 </div>
 
-<!-- Modal de Vista Previa -->
+<!-- Modal de Vista Previa, Edición y Editor de Matrículas -->
 <div class="modal-backdrop" id="captureModal" aria-hidden="true">
   <div class="capture-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-head">
       <div class="modal-title" id="modalTitle">Captura lista</div>
       <span class="pill active" id="previewBadge">✓ ANTI-FAKE</span>
     </div>
+
     <div class="modal-img-wrap">
       <img id="previewImage" alt="Vista previa capturada">
+      <canvas id="plateCanvas" class="hidden-util"></canvas>
+      <div id="previewEmpty" class="card-placeholder hidden-util">Sin foto · Ficha demo</div>
     </div>
+
+    <div class="plate-toolbar hidden-util" id="plateToolbar">
+      <button type="button" class="btn-ui" id="plateToggleBtn">Tapar matrícula</button>
+      <button type="button" class="btn-ui hidden-util" id="plateStyleBtn">Modo: Difuminar</button>
+      <button type="button" class="btn-ui hidden-util" id="plateUndoBtn" disabled>Deshacer</button>
+      <span id="plateHint" class="hidden-util" style="font-size:0.7rem;color:var(--text-secondary);">Arrastra el dedo sobre la matrícula</span>
+    </div>
+
+    <div class="quality-bar" id="qualityBar">Sin análisis de nitidez</div>
+
     <div class="modal-field">
-      <label for="carNameInput">Nombre del coche</label>
-      <input type="text" id="carNameInput" placeholder="Ej: Porsche 911 GT3">
+      <label for="carNameInput">Modelo / Nombre</label>
+      <input type="text" class="input-ui" id="carNameInput" placeholder="Ej: Porsche 911 GT3 RS">
     </div>
+
     <div class="modal-grid">
       <div class="modal-field">
         <label for="carYearInput">Año</label>
-        <input type="number" id="carYearInput" min="1900" max="2035">
+        <input type="number" class="input-ui" id="carYearInput" min="1900" max="2035">
       </div>
       <div class="modal-field">
-        <label for="carPowerInput">Potencia</label>
-        <input type="text" id="carPowerInput" placeholder="500 CV">
+        <label for="carPowerInput">Potencia (CV)</label>
+        <input type="number" class="input-ui" id="carPowerInput" min="1" max="3000" placeholder="Vacío = pendiente">
       </div>
       <div class="modal-field">
-        <label for="carScoreInput">Índice</label>
-        <input type="number" id="carScoreInput" min="0" max="100">
+        <label for="carWeightInput">Peso (kg)</label>
+        <input type="number" class="input-ui" id="carWeightInput" min="300" max="5000" placeholder="Ej: 1500">
+      </div>
+      <div class="modal-field">
+        <label for="carScoreInput">Índice GT (0–100)</label>
+        <input type="number" class="input-ui" id="carScoreInput" min="0" max="100" placeholder="Vacío = pendiente">
       </div>
     </div>
+
     <div class="modal-msg" id="modalMsg"></div>
+
     <div class="modal-actions">
-      <button type="button" class="modal-btn primary" id="saveCaptureBtn">Guardar en garaje</button>
-      <button type="button" class="modal-btn" id="downloadCaptureBtn">Descargar foto</button>
-      <button type="button" class="modal-btn" id="discardCaptureBtn">Descartar</button>
+      <button type="button" class="btn-ui magenta full hidden-util" id="analyzeVisionBtn">Analizar con Gemini Vision</button>
+      <button type="button" class="btn-ui primary full" id="saveCaptureBtn">Guardar en garaje</button>
+      <button type="button" class="btn-ui" id="downloadCaptureBtn">Descargar foto</button>
+      <button type="button" class="btn-ui" id="discardCaptureBtn">Cancelar</button>
     </div>
   </div>
 </div>
+
+<input type="file" id="importBackupInput" accept="application/json,.json" class="hidden-util">
 
 <!-- Dock Inferior Flotante -->
 <nav class="floating-dock">
@@ -786,688 +1124,2175 @@
 </nav>
 
 <script>
-  (function() {
-    'use strict';
+(function() {
+  'use strict';
 
-    console.log('ApexDex GT Telemetry inicializado');
+  /* =========================================================
+     CONSTANTES Y CONFIGURACIÓN
+     ========================================================= */
+  const DB_NAME = 'apexdex_db';
+  const DB_VERSION = 1;
+  const STORE_NAME = 'cars';
+  const LEGACY_STORAGE_KEY = 'apexdex_garage_v1';
+  const SEEDED_FLAG_KEY = 'apexdex_seeded_v2';
+  const META_KEY = 'apexdex_meta_v2';
+  const VISION_URL_KEY = 'apexdex_vision_endpoint';
 
-    const STORAGE_KEY = 'apexdex_garage_v1';
-    const AUTO_INTERVAL_SECONDS = 4;
+  const TFJS_URL = 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs';
+  const COCO_URL = 'https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd';
 
-    let antiFakeActive = true;
-    let currentFilter = 'all';
-    let isAutoMode = false;
-    let autoTimerId = null;
-    let autoCountdown = AUTO_INTERVAL_SECONDS;
-    let modalOpen = false;
-    let cameraStream = null;
-    let videoTrack = null;
-    let torchActive = false;
-    let pendingFullDataUrl = '';
-    let pendingThumbDataUrl = '';
-    let hudTimeoutId = null;
+  const VEHICLE_LABELS = {
+    car: 'Coche',
+    truck: 'Camión',
+    bus: 'Autobús',
+    motorcycle: 'Moto'
+  };
 
-    const defaultCars = [
-      { id: 1, name: 'Porsche 911 GT3 RS', year: 2024, power: '525 CV', verified: true, score: 96, image: '' },
-      { id: 2, name: 'Nissan GT-R NISMO', year: 2024, power: '600 CV', verified: true, score: 94, image: '' },
-      { id: 3, name: 'BMW M4 CSL', year: 2023, power: '550 CV', verified: false, score: 89, image: '' }
-    ];
+  const MIN_CONFIDENCE = 0.65;
+  const MIN_AREA_RATIO = 0.06;
+  const REQUIRED_STABLE_HITS = 2;
+  const DETECT_INTERVAL_MS = 260;
+  const AUTO_COOLDOWN_MS = 6000;
+  const MIN_FRAME_DIFF = 14;
+  const MIN_SHARPNESS = 80;
+  const MIN_BRIGHTNESS = 25;
+  const MAX_BRIGHTNESS = 235;
 
-    function escapeHtml(text) {
-      return String(text)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+  const DEFAULT_CARS = [
+    {
+      id: 1,
+      name: 'Porsche 911 GT3 RS',
+      year: 2024,
+      powerHp: 525,
+      weightKg: 1450,
+      score: 96,
+      confidence: null,
+      rarity: 'Legendario',
+      verified: true,
+      sharpness: null,
+      plateMasked: false,
+      source: 'demo',
+      createdAt: '2026-12-01T10:00:00.000Z',
+      image: ''
+    },
+    {
+      id: 2,
+      name: 'Nissan GT-R NISMO',
+      year: 2024,
+      powerHp: 600,
+      weightKg: 1720,
+      score: 94,
+      confidence: null,
+      rarity: 'Épico',
+      verified: true,
+      sharpness: null,
+      plateMasked: false,
+      source: 'demo',
+      createdAt: '2026-12-02T10:00:00.000Z',
+      image: ''
+    },
+    {
+      id: 3,
+      name: 'BMW M4 CSL',
+      year: 2023,
+      powerHp: 550,
+      weightKg: 1625,
+      score: 89,
+      confidence: null,
+      rarity: 'Épico',
+      verified: false,
+      sharpness: null,
+      plateMasked: false,
+      source: 'demo',
+      createdAt: '2026-12-03T10:00:00.000Z',
+      image: ''
     }
+  ];
 
-    function isSafeImageSrc(src) {
-      return typeof src === 'string' && src.startsWith('data:image/');
+  /* =========================================================
+     UTILIDADES SEGURAS
+     ========================================================= */
+  function escapeHtml(text) {
+    return String(text === null || text === undefined ? '' : text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function isSafeImageSrc(src) {
+    return typeof src === 'string' && /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(src);
+  }
+
+  function parsePositiveNumber(val) {
+    if (val === null || val === undefined || val === '') return null;
+    if (typeof val === 'number') return Number.isFinite(val) && val > 0 ? val : null;
+    const match = String(val).replace(',', '.').match(/\d+(\.\d+)?/);
+    if (!match) return null;
+    const n = Number(match[0]);
+    return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
+  }
+
+  function parseScore(val) {
+    if (val === null || val === undefined || val === '') return null;
+    const n = Number(val);
+    if (!Number.isFinite(n)) return null;
+    return Math.min(100, Math.max(0, Math.round(n)));
+  }
+
+  function getRarityFromScore(score) {
+    if (score === null || score === undefined) return 'Sin clasificar';
+    if (score >= 95) return 'Legendario';
+    if (score >= 88) return 'Épico';
+    if (score >= 75) return 'Raro';
+    return 'Común';
+  }
+
+  function rarityCssClass(rarity) {
+    if (rarity === 'Legendario') return 'legendario';
+    if (rarity === 'Épico') return 'epico';
+    if (rarity === 'Raro') return 'raro';
+    if (rarity === 'Común') return 'comun';
+    return '';
+  }
+
+  function normalizeCar(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const id = Number(raw.id) || (Date.now() + Math.floor(Math.random() * 10000));
+    const name = String(raw.name || 'Vehículo sin nombre').trim().slice(0, 80);
+    const yearNum = parseInt(raw.year, 10);
+    const year = Number.isFinite(yearNum) && yearNum >= 1900 && yearNum <= 2035 ? yearNum : new Date().getFullYear();
+
+    const powerHp = raw.powerHp !== undefined ? parsePositiveNumber(raw.powerHp) : parsePositiveNumber(raw.power);
+    const weightKg = raw.weightKg !== undefined ? parsePositiveNumber(raw.weightKg) : null;
+
+    // Migración segura: las antiguas capturas automáticas guardaban "confianza" en score
+    const isOldAutoStub = typeof raw.name === 'string' && /detectado\s*\(\d+%\)/i.test(raw.name) && powerHp === null;
+    const score = isOldAutoStub ? null : parseScore(raw.score);
+    const confidence = raw.confidence !== undefined ? parseScore(raw.confidence) : null;
+    const sharpness = raw.sharpness !== undefined && raw.sharpness !== null && Number.isFinite(Number(raw.sharpness))
+      ? Math.round(Number(raw.sharpness))
+      : null;
+
+    const image = isSafeImageSrc(raw.image) ? raw.image : '';
+    const rarity = getRarityFromScore(score);
+
+    return {
+      id: id,
+      name: name,
+      year: year,
+      powerHp: powerHp,
+      weightKg: weightKg,
+      score: score,
+      confidence: confidence,
+      rarity: rarity,
+      verified: Boolean(raw.verified),
+      sharpness: sharpness,
+      plateMasked: Boolean(raw.plateMasked),
+      source: typeof raw.source === 'string' ? raw.source : 'manual',
+      createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : new Date().toISOString(),
+      image: image
+    };
+  }
+
+  function isRatedCar(car) {
+    return car.score !== null && car.powerHp !== null && car.powerHp > 0;
+  }
+
+  function canonicalStringify(value) {
+    if (value === null || typeof value !== 'object') return JSON.stringify(value);
+    if (Array.isArray(value)) {
+      return '[' + value.map(canonicalStringify).join(',') + ']';
     }
+    const keys = Object.keys(value).sort();
+    return '{' + keys.map(function(k) {
+      return JSON.stringify(k) + ':' + canonicalStringify(value[k]);
+    }).join(',') + '}';
+  }
 
-    function loadCars() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed)) return parsed;
-        }
-      } catch (e) {
-        console.warn('Error leyendo localStorage:', e);
+  async function sha256Hex(text) {
+    if (!window.crypto || !window.crypto.subtle) {
+      throw new Error('Web Crypto API no disponible (requiere HTTPS).');
+    }
+    const bytes = new TextEncoder().encode(text);
+    const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+    const arr = Array.from(new Uint8Array(digest));
+    return arr.map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+  }
+
+  /* =========================================================
+     PERSISTENCIA INDEXEDDB + META
+     ========================================================= */
+  let dbInstance = null;
+  let idbAvailable = true;
+
+  function openDB() {
+    if (dbInstance) return Promise.resolve(dbInstance);
+    return new Promise(function(resolve, reject) {
+      if (!window.indexedDB) {
+        reject(new Error('IndexedDB no soportado'));
+        return;
       }
-      return defaultCars.slice();
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = function(evt) {
+        const db = evt.target.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = function(evt) {
+        dbInstance = evt.target.result;
+        resolve(dbInstance);
+      };
+      req.onerror = function() {
+        reject(req.error || new Error('Error abriendo IndexedDB'));
+      };
+    });
+  }
+
+  async function idbGetAll() {
+    const db = await openDB();
+    return new Promise(function(resolve, reject) {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.getAll();
+      req.onsuccess = function() {
+        const list = (req.result || []).sort(function(a, b) {
+          return String(b.createdAt || '').localeCompare(String(a.createdAt || '')) || (b.id - a.id);
+        });
+        resolve(list);
+      };
+      req.onerror = function() { reject(req.error); };
+    });
+  }
+
+  async function idbPut(car) {
+    if (!idbAvailable) return true;
+    try {
+      const db = await openDB();
+      await new Promise(function(resolve, reject) {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(car);
+        tx.oncomplete = resolve;
+        tx.onerror = function() { reject(tx.error); };
+      });
+      return true;
+    } catch (e) {
+      console.warn('Error guardando en IndexedDB:', e);
+      return false;
+    }
+  }
+
+  async function idbDelete(id) {
+    if (!idbAvailable) return true;
+    try {
+      const db = await openDB();
+      await new Promise(function(resolve, reject) {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = resolve;
+        tx.onerror = function() { reject(tx.error); };
+      });
+      return true;
+    } catch (e) {
+      console.warn('Error borrando en IndexedDB:', e);
+      return false;
+    }
+  }
+
+  async function idbReplaceAll(list) {
+    if (!idbAvailable) return true;
+    try {
+      const db = await openDB();
+      await new Promise(function(resolve, reject) {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        store.clear();
+        list.forEach(function(item) { store.put(item); });
+        tx.oncomplete = resolve;
+        tx.onerror = function() { reject(tx.error); };
+      });
+      return true;
+    } catch (e) {
+      console.warn('Error reemplazando IndexedDB:', e);
+      return false;
+    }
+  }
+
+  function loadMeta() {
+    try {
+      const raw = localStorage.getItem(META_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        return {
+          duelsPlayed: Number(p.duelsPlayed) || 0,
+          quizCorrect: Number(p.quizCorrect) || 0,
+          quizBestStreak: Number(p.quizBestStreak) || 0
+        };
+      }
+    } catch (e) {}
+    return { duelsPlayed: 0, quizCorrect: 0, quizBestStreak: 0 };
+  }
+
+  function saveMeta() {
+    try {
+      localStorage.setItem(META_KEY, JSON.stringify(meta));
+    } catch (e) {}
+  }
+
+  function getVisionEndpoint() {
+    try {
+      const val = (localStorage.getItem(VISION_URL_KEY) || '').trim();
+      return /^https:\/\//i.test(val) ? val : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  /* =========================================================
+     MOTOR DE AUDIO SINTÉTICO (CleanEngineSynth - Web Audio)
+     ========================================================= */
+  const CleanEngineSynth = (function() {
+    let ctx = null;
+    let activeStop = null;
+
+    function getProfile(car) {
+      const name = String(car && car.name || '').toLowerCase();
+      const hp = (car && Number(car.powerHp)) || 220;
+      if (/porsche|gt3|911|boxster|cayman/.test(name)) {
+        return { label: 'Flat-6 GT', baseHz: 78, peakHz: 295, filterHz: 1150, waveA: 'sawtooth', waveB: 'triangle' };
+      }
+      if (/amg|mustang|camaro|corvette|ferrari|v8|c63|m5/.test(name) || hp >= 620) {
+        return { label: 'V8 Atmos', baseHz: 48, peakHz: 195, filterHz: 860, waveA: 'sawtooth', waveB: 'square' };
+      }
+      if (/gt-r|gtr|nismo|supra|m4|m3|rs|v6/.test(name) || hp >= 400) {
+        return { label: 'V6 Bi-Turbo', baseHz: 62, peakHz: 245, filterHz: 1020, waveA: 'sawtooth', waveB: 'sawtooth' };
+      }
+      return { label: 'I4 Turbo', baseHz: 68, peakHz: 215, filterHz: 920, waveA: 'triangle', waveB: 'sawtooth' };
     }
 
-    function saveCars(list) {
+    function makeDistortionCurve(amount) {
+      const samples = 256;
+      const curve = new Float32Array(samples);
+      for (let i = 0; i < samples; i++) {
+        const x = (i * 2) / samples - 1;
+        curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+      }
+      return curve;
+    }
+
+    function stop() {
+      if (typeof activeStop === 'function') {
+        activeStop();
+        activeStop = null;
+      }
+    }
+
+    function playRev(car, durationSec) {
+      stop();
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return false;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        if (!ctx) ctx = new AudioCtx();
+        if (ctx.state === 'suspended') ctx.resume();
+
+        const prof = getProfile(car);
+        const dur = Math.max(1.2, durationSec || 2.1);
+        const now = ctx.currentTime;
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const shaper = ctx.createWaveShaper();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc1.type = prof.waveA;
+        osc2.type = prof.waveB;
+        shaper.curve = makeDistortionCurve(18);
+        shaper.oversample = '2x';
+
+        filter.type = 'lowpass';
+        filter.Q.setValueAtTime(3.2, now);
+        filter.frequency.setValueAtTime(prof.filterHz * 0.45, now);
+        filter.frequency.exponentialRampToValueAtTime(prof.filterHz * 1.45, now + dur * 0.55);
+        filter.frequency.exponentialRampToValueAtTime(prof.filterHz * 0.5, now + dur);
+
+        osc1.frequency.setValueAtTime(prof.baseHz, now);
+        osc1.frequency.exponentialRampToValueAtTime(prof.peakHz * 0.8, now + dur * 0.34);
+        osc1.frequency.exponentialRampToValueAtTime(prof.peakHz * 0.58, now + dur * 0.40);
+        osc1.frequency.exponentialRampToValueAtTime(prof.peakHz, now + dur * 0.72);
+        osc1.frequency.exponentialRampToValueAtTime(prof.baseHz * 1.05, now + dur);
+
+        osc2.frequency.setValueAtTime(prof.baseHz * 2.01, now);
+        osc2.frequency.exponentialRampToValueAtTime(prof.peakHz * 1.61, now + dur * 0.34);
+        osc2.frequency.exponentialRampToValueAtTime(prof.peakHz * 1.17, now + dur * 0.40);
+        osc2.frequency.exponentialRampToValueAtTime(prof.peakHz * 2.02, now + dur * 0.72);
+        osc2.frequency.exponentialRampToValueAtTime(prof.baseHz * 2.05, now + dur);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.16, now + 0.14);
+        gain.gain.linearRampToValueAtTime(0.24, now + dur * 0.65);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        osc1.connect(shaper);
+        osc2.connect(shaper);
+        shaper.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + dur + 0.05);
+        osc2.stop(now + dur + 0.05);
+
+        const cleanupTimer = setTimeout(function() {
+          activeStop = null;
+        }, Math.round((dur + 0.1) * 1000));
+
+        activeStop = function() {
+          clearTimeout(cleanupTimer);
+          try {
+            gain.gain.cancelScheduledValues(ctx.currentTime);
+            gain.gain.setValueAtTime(0.001, ctx.currentTime);
+            osc1.stop();
+            osc2.stop();
+          } catch (e) {}
+        };
         return true;
       } catch (e) {
-        console.warn('Error guardando en localStorage:', e);
+        console.warn('Error audio:', e);
         return false;
       }
     }
 
-    let cars = loadCars();
-
-    // Elementos de interfaz
-    const gpsStatus = document.getElementById('gpsStatus');
-    const aiStatus = document.getElementById('aiStatus');
-    const cameraViewport = document.getElementById('cameraViewport');
-    const videoFeed = document.getElementById('videoFeed');
-    const hudStatus = document.getElementById('hudStatus');
-    const cameraFlash = document.getElementById('cameraFlash');
-    const captureCanvas = document.getElementById('captureCanvas');
-    const photoFallbackInput = document.getElementById('photoFallbackInput');
-
-    const antiFakeBtn = document.getElementById('antiFakeToggle');
-    const antiFakeIndicator = document.getElementById('antiFakeIndicator');
-    const shutterBtn = document.getElementById('shutterBtn');
-    const torchToggle = document.getElementById('torchToggle');
-    const modeManualBtn = document.getElementById('modeManual');
-    const modeAutoBtn = document.getElementById('modeAuto');
-
-    const captureModal = document.getElementById('captureModal');
-    const previewImage = document.getElementById('previewImage');
-    const previewBadge = document.getElementById('previewBadge');
-    const carNameInput = document.getElementById('carNameInput');
-    const carYearInput = document.getElementById('carYearInput');
-    const carPowerInput = document.getElementById('carPowerInput');
-    const carScoreInput = document.getElementById('carScoreInput');
-    const modalMsg = document.getElementById('modalMsg');
-    const saveCaptureBtn = document.getElementById('saveCaptureBtn');
-    const downloadCaptureBtn = document.getElementById('downloadCaptureBtn');
-    const discardCaptureBtn = document.getElementById('discardCaptureBtn');
-
-    const garageSection = document.querySelector('.garage-section');
-    const garageList = document.getElementById('garageList');
-    const filterButtons = document.querySelectorAll('.filter-chip');
-    const dockButtons = document.querySelectorAll('.dock-btn');
-
-    function hasLiveVideo() {
-      return Boolean(videoFeed && videoFeed.readyState >= 2 && videoFeed.videoWidth > 0);
-    }
-
-    function getDefaultHudText() {
-      if (isAutoMode) {
-        return hasLiveVideo()
-          ? 'Auto: captura en ' + autoCountdown + 's'
-          : 'Auto activo (sin cámara en directo)';
-      }
-      return hasLiveVideo()
-        ? 'Modo manual · Listo para capturar'
-        : 'Sin cámara · Toca el disparador para foto';
-    }
-
-    function setHudStatus(text, temporaryMs) {
-      if (!hudStatus) return;
-      if (hudTimeoutId) {
-        clearTimeout(hudTimeoutId);
-        hudTimeoutId = null;
-      }
-      hudStatus.textContent = text;
-      if (temporaryMs) {
-        hudTimeoutId = setTimeout(function() {
-          hudTimeoutId = null;
-          hudStatus.textContent = getDefaultHudText();
-        }, temporaryMs);
-      }
-    }
-
-    function updateOnlineStatus() {
-      if (!gpsStatus) return;
-      if (navigator.onLine) {
-        gpsStatus.textContent = 'ONLINE';
-        gpsStatus.classList.add('active');
-        gpsStatus.classList.remove('offline');
-      } else {
-        gpsStatus.textContent = 'OFFLINE';
-        gpsStatus.classList.remove('active');
-        gpsStatus.classList.add('offline');
-      }
-    }
-
-    window.addEventListener('online', updateOnlineStatus);
-    window.addEventListener('offline', updateOnlineStatus);
-    updateOnlineStatus();
-
-    function triggerFlash() {
-      if (!cameraFlash) return;
-      cameraFlash.classList.add('is-flashing');
-      requestAnimationFrame(function() {
-        setTimeout(function() {
-          cameraFlash.classList.remove('is-flashing');
-        }, 40);
-      });
-    }
-
-    function buildResizedDataUrl(source, width, height, maxWidth, quality) {
-      const scale = Math.min(1, maxWidth / width);
-      const targetW = Math.max(1, Math.round(width * scale));
-      const targetH = Math.max(1, Math.round(height * scale));
-      const canvas = document.createElement('canvas');
-      canvas.width = targetW;
-      canvas.height = targetH;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(source, 0, 0, targetW, targetH);
-      return canvas.toDataURL('image/jpeg', quality);
-    }
-
-    // 1. Toggle Anti-Fake
-    if (antiFakeBtn) {
-      antiFakeBtn.addEventListener('click', function() {
-        antiFakeActive = !antiFakeActive;
-        if (antiFakeActive) {
-          antiFakeBtn.classList.remove('off-warn');
-          antiFakeBtn.classList.add('active');
-          if (antiFakeIndicator) antiFakeIndicator.textContent = '✓ ANTI-FAKE ON';
-        } else {
-          antiFakeBtn.classList.remove('active');
-          antiFakeBtn.classList.add('off-warn');
-          if (antiFakeIndicator) antiFakeIndicator.textContent = '⚠ ANTI-FAKE OFF';
-        }
-        setHudStatus(antiFakeActive ? 'Anti-Fake activado' : 'Anti-Fake desactivado', 1800);
-      });
-    }
-
-    // 2. Modal de captura
-    function openCaptureModal(fullUrl, thumbUrl) {
-      pendingFullDataUrl = fullUrl;
-      pendingThumbDataUrl = thumbUrl;
-      modalOpen = true;
-
-      if (previewImage) previewImage.src = fullUrl;
-      if (carNameInput) carNameInput.value = 'Captura #' + (cars.length + 1);
-      if (carYearInput) carYearInput.value = String(new Date().getFullYear());
-      if (carPowerInput) carPowerInput.value = '';
-      if (carScoreInput) carScoreInput.value = '90';
-      if (modalMsg) modalMsg.textContent = '';
-
-      if (previewBadge) {
-        if (antiFakeActive) {
-          previewBadge.textContent = '✓ ANTI-FAKE';
-          previewBadge.className = 'pill active';
-        } else {
-          previewBadge.textContent = '⚠ SIN ANTI-FAKE';
-          previewBadge.className = 'pill offline';
-        }
-      }
-
-      if (captureModal) {
-        captureModal.classList.add('open');
-        captureModal.setAttribute('aria-hidden', 'false');
-      }
-      setHudStatus('Vista previa abierta');
-    }
-
-    function closeCaptureModal() {
-      modalOpen = false;
-      pendingFullDataUrl = '';
-      pendingThumbDataUrl = '';
-      if (modalMsg) modalMsg.textContent = '';
-      if (captureModal) {
-        captureModal.classList.remove('open');
-        captureModal.setAttribute('aria-hidden', 'true');
-      }
-      if (isAutoMode) {
-        autoCountdown = AUTO_INTERVAL_SECONDS;
-      }
-      setHudStatus(getDefaultHudText());
-    }
-
-    if (captureModal) {
-      captureModal.addEventListener('click', function(e) {
-        if (e.target === captureModal) closeCaptureModal();
-      });
-    }
-
-    function captureFromVideo() {
-      if (modalOpen || !hasLiveVideo() || !captureCanvas) return false;
-      const w = videoFeed.videoWidth;
-      const h = videoFeed.videoHeight;
-      captureCanvas.width = w;
-      captureCanvas.height = h;
-      const ctx = captureCanvas.getContext('2d');
-      ctx.drawImage(videoFeed, 0, 0, w, h);
-
-      const fullUrl = captureCanvas.toDataURL('image/jpeg', 0.9);
-      const thumbUrl = buildResizedDataUrl(captureCanvas, w, h, 640, 0.72);
-      triggerFlash();
-      openCaptureModal(fullUrl, thumbUrl);
-      return true;
-    }
-
-    // 3. Disparador manual y respaldo de archivo/cámara nativa
-    if (shutterBtn) {
-      shutterBtn.addEventListener('click', function() {
-        if (modalOpen) return;
-        if (hasLiveVideo()) {
-          captureFromVideo();
-        } else if (photoFallbackInput) {
-          setHudStatus('Abriendo cámara/galería...', 2000);
-          photoFallbackInput.click();
-        }
-      });
-    }
-
-    if (photoFallbackInput) {
-      photoFallbackInput.addEventListener('change', function() {
-        const file = photoFallbackInput.files && photoFallbackInput.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function(evt) {
-          const img = new Image();
-          img.onload = function() {
-            const fullUrl = buildResizedDataUrl(img, img.naturalWidth, img.naturalHeight, 1280, 0.88);
-            const thumbUrl = buildResizedDataUrl(img, img.naturalWidth, img.naturalHeight, 640, 0.72);
-            triggerFlash();
-            openCaptureModal(fullUrl, thumbUrl);
-          };
-          img.onerror = function() {
-            setHudStatus('No se pudo leer esa imagen', 2500);
-          };
-          img.src = evt.target.result;
-        };
-        reader.readAsDataURL(file);
-        photoFallbackInput.value = '';
-      });
-    }
-
-    // 4. Botones de la vista previa
-    if (saveCaptureBtn) {
-      saveCaptureBtn.addEventListener('click', function() {
-        const rawName = carNameInput ? carNameInput.value.trim() : '';
-        const name = rawName || ('Captura #' + (cars.length + 1));
-        const yearNum = parseInt(carYearInput ? carYearInput.value : '', 10);
-        const year = Number.isFinite(yearNum) ? yearNum : new Date().getFullYear();
-        const power = (carPowerInput && carPowerInput.value.trim()) ? carPowerInput.value.trim() : 'Sin dato';
-        const scoreNum = parseInt(carScoreInput ? carScoreInput.value : '', 10);
-        const score = Number.isFinite(scoreNum) ? Math.min(100, Math.max(0, scoreNum)) : 90;
-
-        const newCar = {
-          id: Date.now(),
-          name: name,
-          year: year,
-          power: power,
-          verified: antiFakeActive,
-          score: score,
-          image: pendingThumbDataUrl
-        };
-
-        cars.unshift(newCar);
-        if (!saveCars(cars)) {
-          cars.shift();
-          if (modalMsg) {
-            modalMsg.textContent = 'Almacenamiento lleno: borra alguna foto del garaje o usa Descargar foto.';
-          }
-          return;
-        }
-
-        closeCaptureModal();
-        currentFilter = 'all';
-        filterButtons.forEach(function(b) {
-          b.classList.toggle('active', b.getAttribute('data-filter') === 'all');
-        });
-        dockButtons.forEach(function(b) {
-          b.classList.toggle('active', b.getAttribute('data-tab') === 'garage');
-        });
-        renderTab('garage');
-        setHudStatus('✓ Guardado en garaje', 2200);
-      });
-    }
-
-    if (downloadCaptureBtn) {
-      downloadCaptureBtn.addEventListener('click', function() {
-        const url = pendingFullDataUrl || pendingThumbDataUrl;
-        if (!url) return;
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'apexdex-captura-' + Date.now() + '.jpg';
-        a.click();
-        if (modalMsg) modalMsg.textContent = '✓ Descarga iniciada.';
-      });
-    }
-
-    if (discardCaptureBtn) {
-      discardCaptureBtn.addEventListener('click', function() {
-        closeCaptureModal();
-        setHudStatus('Captura descartada', 1800);
-      });
-    }
-
-    // 5. Linterna (Torch)
-    if (torchToggle) {
-      torchToggle.addEventListener('click', async function() {
-        if (!videoTrack || typeof videoTrack.getCapabilities !== 'function') {
-          setHudStatus('Linterna no disponible sin cámara activa', 2500);
-          return;
-        }
-        const caps = videoTrack.getCapabilities();
-        if (!caps || !caps.torch) {
-          setHudStatus('Linterna no soportada en este navegador', 2500);
-          return;
-        }
-        const nextState = !torchActive;
-        try {
-          await videoTrack.applyConstraints({ advanced: [{ torch: nextState }] });
-          torchActive = nextState;
-          torchToggle.classList.toggle('torch-on', torchActive);
-          torchToggle.textContent = torchActive ? 'LINTR ON' : 'LINTR';
-          setHudStatus(torchActive ? 'Linterna encendida' : 'Linterna apagada', 1600);
-        } catch (e) {
-          console.warn('Error cambiando linterna:', e);
-          setHudStatus('No se pudo controlar la linterna', 2500);
-        }
-      });
-    }
-
-    // 6. Selector Manual / Auto-Detección
-    function stopAutoTimer() {
-      if (autoTimerId) {
-        clearInterval(autoTimerId);
-        autoTimerId = null;
-      }
-    }
-
-    function startAutoTimer() {
-      stopAutoTimer();
-      autoCountdown = AUTO_INTERVAL_SECONDS;
-      setHudStatus(getDefaultHudText());
-
-      autoTimerId = setInterval(function() {
-        if (!isAutoMode || modalOpen) return;
-        if (!hasLiveVideo()) {
-          setHudStatus('Auto activo (sin cámara en directo)');
-          return;
-        }
-        autoCountdown -= 1;
-        if (autoCountdown > 0) {
-          setHudStatus('Auto: captura en ' + autoCountdown + 's');
-        } else {
-          autoCountdown = AUTO_INTERVAL_SECONDS;
-          captureFromVideo();
-        }
-      }, 1000);
-    }
-
-    function setMode(auto) {
-      isAutoMode = Boolean(auto);
-      if (modeManualBtn) modeManualBtn.classList.toggle('active', !isAutoMode);
-      if (modeAutoBtn) modeAutoBtn.classList.toggle('active', isAutoMode);
-      if (cameraViewport) cameraViewport.classList.toggle('auto-scanning', isAutoMode);
-
-      if (aiStatus) {
-        aiStatus.textContent = isAutoMode ? 'AUTO SCAN' : 'VISION AI';
-        aiStatus.classList.toggle('active', isAutoMode);
-      }
-
-      if (isAutoMode) {
-        startAutoTimer();
-      } else {
-        stopAutoTimer();
-        setHudStatus(getDefaultHudText());
-      }
-    }
-
-    if (modeManualBtn) {
-      modeManualBtn.addEventListener('click', function() {
-        setMode(false);
-      });
-    }
-
-    if (modeAutoBtn) {
-      modeAutoBtn.addEventListener('click', function() {
-        setMode(true);
-      });
-    }
-
-    // 7. Filtros y tarjetas del garaje
-    function renderGarage() {
-      if (!garageList) return;
-
-      const filtered = cars.filter(function(car) {
-        if (currentFilter === 'verified') return car.verified;
-        if (currentFilter === 'unverified') return !car.verified;
-        return true;
-      });
-
-      if (filtered.length === 0) {
-        garageList.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-secondary);background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:14px;">No hay coches en este filtro.</div>';
-        return;
-      }
-
-      garageList.innerHTML = filtered.map(function(car) {
-        const badgeText = car.verified ? '✓ ANTI-FAKE' : '⚠ SIN ANTI-FAKE';
-        const unverifiedClass = car.verified ? '' : ' unverified';
-        const mediaHtml = isSafeImageSrc(car.image)
-          ? '<img src="' + car.image + '" alt="' + escapeHtml(car.name) + '">'
-          : '<div class="card-placeholder">Sin foto · Demo GT</div>';
-
-        return (
-          '<article class="car-card' + unverifiedClass + '">' +
-            '<div class="card-img-wrap">' +
-              mediaHtml +
-              '<span class="card-header-badge">' + badgeText + '</span>' +
-              '<button type="button" class="card-delete-btn" data-delete-id="' + escapeHtml(car.id) + '" aria-label="Eliminar tarjeta">×</button>' +
-            '</div>' +
-            '<div class="card-body">' +
-              '<div class="car-title">' + escapeHtml(car.name) + '</div>' +
-              '<div class="car-meta">Año ' + escapeHtml(car.year) + ' · Telemetría local</div>' +
-              '<div class="specs-grid">' +
-                '<div class="spec-item"><div class="spec-label">Potencia</div><div class="spec-value">' + escapeHtml(car.power) + '</div></div>' +
-                '<div class="spec-item"><div class="spec-label">Índice GT</div><div class="spec-value">' + escapeHtml(car.score) + ' pts</div></div>' +
-              '</div>' +
-            '</div>' +
-          '</article>'
-        );
-      }).join('');
-    }
-
-    if (garageList) {
-      garageList.addEventListener('click', function(e) {
-        const delBtn = e.target.closest('[data-delete-id]');
-        if (!delBtn) return;
-        const targetId = String(delBtn.getAttribute('data-delete-id'));
-        cars = cars.filter(function(c) { return String(c.id) !== targetId; });
-        saveCars(cars);
-        renderGarage();
-        setHudStatus('Tarjeta eliminada', 1600);
-      });
-    }
-
-    filterButtons.forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        filterButtons.forEach(function(b) { b.classList.remove('active'); });
-        btn.classList.add('active');
-        currentFilter = btn.getAttribute('data-filter') || 'all';
-        renderGarage();
-      });
-    });
-
-    // 8. Vistas dinámicas para Duelos, Quiz, Stats y Backups
-    const tabPanel = document.createElement('section');
-    tabPanel.id = 'dynamicTabPanel';
-    tabPanel.style.display = 'none';
-    tabPanel.style.marginTop = '12px';
-
-    if (garageSection && garageSection.parentNode) {
-      garageSection.parentNode.insertBefore(tabPanel, garageSection.nextSibling);
-    }
-
-    const panelCardStyle = 'background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:16px;padding:16px;color:var(--text-primary);';
-    const actionBtnStyle = 'margin-top:10px;padding:10px 14px;border-radius:10px;border:1px solid var(--accent-cyan);background:rgba(0,240,255,0.12);color:var(--text-primary);font-weight:600;cursor:pointer;';
-
-    function renderTab(tab) {
-      if (!garageSection || !tabPanel) return;
-
-      if (tab === 'garage') {
-        garageSection.style.display = '';
-        tabPanel.style.display = 'none';
-        renderGarage();
-        return;
-      }
-
-      garageSection.style.display = 'none';
-      tabPanel.style.display = 'block';
-
-      if (tab === 'duels') {
-        if (cars.length < 2) {
-          tabPanel.innerHTML = '<div style="' + panelCardStyle + '"><h3 style="margin-bottom:8px;">Duelos</h3><p style="color:var(--text-secondary);">Necesitas al menos 2 coches en el garaje para comparar.</p></div>';
-          return;
-        }
-        const a = cars[0];
-        const b = cars[1];
-        const winner = (Number(a.score) || 0) >= (Number(b.score) || 0) ? a.name : b.name;
-        tabPanel.innerHTML =
-          '<div style="' + panelCardStyle + '">' +
-            '<h3 style="margin-bottom:10px;color:var(--accent-cyan);">Duelo rápido</h3>' +
-            '<div style="display:flex;justify-content:space-between;gap:10px;font-size:0.9rem;">' +
-              '<div><strong>' + escapeHtml(a.name) + '</strong><br><span style="color:var(--text-secondary);">' + escapeHtml(a.power) + ' · ' + escapeHtml(a.score) + ' pts</span></div>' +
-              '<div style="align-self:center;color:var(--accent-magenta);font-weight:700;">VS</div>' +
-              '<div style="text-align:right;"><strong>' + escapeHtml(b.name) + '</strong><br><span style="color:var(--text-secondary);">' + escapeHtml(b.power) + ' · ' + escapeHtml(b.score) + ' pts</span></div>' +
-            '</div>' +
-            '<p style="margin-top:12px;color:var(--accent-lime);font-size:0.88rem;">Ventaja actual: ' + escapeHtml(winner) + '</p>' +
-          '</div>';
-      } else if (tab === 'quiz') {
-        if (!cars.length) {
-          tabPanel.innerHTML = '<div style="' + panelCardStyle + '"><h3 style="margin-bottom:8px;">Quiz GT</h3><p style="color:var(--text-secondary);">Añade coches al garaje para activar el quiz.</p></div>';
-          return;
-        }
-        tabPanel.innerHTML =
-          '<div style="' + panelCardStyle + '">' +
-            '<h3 style="margin-bottom:8px;color:var(--accent-cyan);">Quiz GT</h3>' +
-            '<p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:10px;">¿Qué modelo tiene mayor puntuación en tu garaje actual?</p>' +
-            '<div id="quizOptions" style="display:flex;flex-direction:column;gap:8px;"></div>' +
-            '<p id="quizFeedback" style="margin-top:10px;font-size:0.86rem;"></p>' +
-          '</div>';
-
-        const bestCar = cars.reduce(function(best, c) {
-          return (Number(c.score) || 0) > (Number(best.score) || 0) ? c : best;
-        }, cars[0]);
-        const quizOptions = document.getElementById('quizOptions');
-        const quizFeedback = document.getElementById('quizFeedback');
-
-        if (quizOptions && bestCar) {
-          cars.slice(0, 3).forEach(function(c) {
-            const optBtn = document.createElement('button');
-            optBtn.type = 'button';
-            optBtn.textContent = c.name;
-            optBtn.style.cssText = 'padding:10px 12px;border-radius:10px;border:1px solid var(--border-subtle);background:rgba(255,255,255,0.04);color:var(--text-primary);text-align:left;cursor:pointer;';
-            optBtn.addEventListener('click', function() {
-              if (!quizFeedback) return;
-              if (c.id === bestCar.id) {
-                quizFeedback.style.color = 'var(--accent-lime)';
-                quizFeedback.textContent = '✓ Correcto: ' + bestCar.name + ' (' + bestCar.score + ' pts).';
-              } else {
-                quizFeedback.style.color = 'var(--accent-amber)';
-                quizFeedback.textContent = 'Casi: el líder es ' + bestCar.name + ' (' + bestCar.score + ' pts).';
-              }
-            });
-            quizOptions.appendChild(optBtn);
-          });
-        }
-      } else if (tab === 'stats') {
-        const total = cars.length;
-        const verifiedCount = cars.filter(function(c) { return c.verified; }).length;
-        const avgScore = total ? Math.round(cars.reduce(function(sum, c) { return sum + (Number(c.score) || 0); }, 0) / total) : 0;
-        tabPanel.innerHTML =
-          '<div style="' + panelCardStyle + '">' +
-            '<h3 style="margin-bottom:10px;color:var(--accent-cyan);">Estadísticas</h3>' +
-            '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;">' +
-              '<div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.03);"><div style="font-size:1.3rem;font-weight:700;">' + total + '</div><div style="font-size:0.75rem;color:var(--text-secondary);">Coches</div></div>' +
-              '<div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.03);"><div style="font-size:1.3rem;font-weight:700;color:var(--accent-lime);">' + verifiedCount + '</div><div style="font-size:0.75rem;color:var(--text-secondary);">Verificados</div></div>' +
-              '<div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.03);"><div style="font-size:1.3rem;font-weight:700;color:var(--accent-cyan);">' + avgScore + '</div><div style="font-size:0.75rem;color:var(--text-secondary);">Media</div></div>' +
-            '</div>' +
-          '</div>';
-      } else if (tab === 'backup') {
-        tabPanel.innerHTML =
-          '<div style="' + panelCardStyle + '">' +
-            '<h3 style="margin-bottom:8px;color:var(--accent-cyan);">Backups</h3>' +
-            '<p style="font-size:0.86rem;color:var(--text-secondary);">Guarda o restaura los coches de tu garaje.</p>' +
-            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-              '<button type="button" id="btnExportBackup" style="' + actionBtnStyle + '">Descargar JSON</button>' +
-              '<button type="button" id="btnResetDemo" style="margin-top:10px;padding:10px 14px;border-radius:10px;border:1px solid var(--accent-amber);background:rgba(245,158,11,0.12);color:var(--text-primary);font-weight:600;cursor:pointer;">Restaurar ejemplo</button>' +
-            '</div>' +
-            '<p id="backupStatus" style="margin-top:10px;font-size:0.82rem;color:var(--accent-lime);"></p>' +
-          '</div>';
-
-        const exportBtn = document.getElementById('btnExportBackup');
-        const resetBtn = document.getElementById('btnResetDemo');
-        const backupStatus = document.getElementById('backupStatus');
-
-        if (exportBtn) {
-          exportBtn.addEventListener('click', function() {
-            const blob = new Blob([JSON.stringify(cars, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'apexdex-backup.json';
-            a.click();
-            URL.revokeObjectURL(url);
-            if (backupStatus) backupStatus.textContent = '✓ Copia apexdex-backup.json generada.';
-          });
-        }
-
-        if (resetBtn) {
-          resetBtn.addEventListener('click', function() {
-            cars = defaultCars.slice();
-            saveCars(cars);
-            if (backupStatus) backupStatus.textContent = '✓ Datos de ejemplo restaurados.';
-          });
-        }
-      }
-
-      tabPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-
-    dockButtons.forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        dockButtons.forEach(function(b) { b.classList.remove('active'); });
-        btn.classList.add('active');
-        const tab = btn.getAttribute('data-tab') || 'garage';
-        renderTab(tab);
-      });
-    });
-
-    renderGarage();
-
-    // 9. Acceso a la cámara
-    async function initCamera() {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setHudStatus('Cámara directa no soportada · Usa el disparador');
-        return;
-      }
-      try {
-        cameraStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
-          audio: false
-        });
-        videoTrack = cameraStream.getVideoTracks()[0] || null;
-        if (videoFeed) {
-          videoFeed.srcObject = cameraStream;
-          videoFeed.addEventListener('loadedmetadata', function() {
-            setHudStatus(getDefaultHudText());
-          }, { once: true });
-        }
-      } catch (e) {
-        console.warn('Cámara no disponible:', e);
-        setHudStatus('Sin permiso de cámara · Toca el disparador');
-      }
-    }
-
-    initCamera();
+    return { playRev: playRev, stop: stop, getProfile: getProfile };
   })();
-</script>
 
-  <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js')
-        .then(() => console.log('Service Worker registrado'))
-        .catch((err) => console.error('Error registrando Service Worker:', err));
+  /* =========================================================
+     ANTI-FAKE: NITIDEZ LAPLACIANA Y FIRMA DE FOTOGRAMA
+     ========================================================= */
+  function evaluateImageQuality(sourceEl, srcW, srcH) {
+    const w = 160;
+    const h = Math.max(40, Math.min(120, Math.round((w * srcH) / Math.max(1, srcW))));
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(sourceEl, 0, 0, w, h);
+    const data = ctx.getImageData(0, 0, w, h).data;
+
+    const gray = new Float32Array(w * h);
+    let brightSum = 0;
+    for (let i = 0; i < w * h; i++) {
+      const idx = i * 4;
+      const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+      gray[i] = lum;
+      brightSum += lum;
+    }
+    const brightness = brightSum / (w * h);
+
+    let lapSum = 0;
+    let lapSqSum = 0;
+    let count = 0;
+    for (let y = 1; y < h - 1; y++) {
+      for (let x = 1; x < w - 1; x++) {
+        const i = y * w + x;
+        const lap = gray[i - w] + gray[i + w] + gray[i - 1] + gray[i + 1] - 4 * gray[i];
+        lapSum += lap;
+        lapSqSum += lap * lap;
+        count++;
+      }
+    }
+    const mean = lapSum / Math.max(1, count);
+    const variance = Math.max(0, (lapSqSum / Math.max(1, count)) - mean * mean);
+    const sharpness = Math.round(variance);
+    const brightRounded = Math.round(brightness);
+
+    let passed = true;
+    let reason = 'Nítida y exposición correcta';
+    if (brightRounded < MIN_BRIGHTNESS) {
+      passed = false;
+      reason = 'Muy oscura o lente tapada';
+    } else if (brightRounded > MAX_BRIGHTNESS) {
+      passed = false;
+      reason = 'Demasiado quemada / sobreexpuesta';
+    } else if (sharpness < MIN_SHARPNESS) {
+      passed = false;
+      reason = 'Borrosa o movida (Var ' + sharpness + ' < ' + MIN_SHARPNESS + ')';
+    }
+
+    return { passed: passed, sharpness: sharpness, brightness: brightRounded, reason: reason };
+  }
+
+  function computeFrameSignature(videoEl) {
+    const w = 16;
+    const h = 10;
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(videoEl, 0, 0, w, h);
+    const data = ctx.getImageData(0, 0, w, h).data;
+    const sig = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) {
+      const idx = i * 4;
+      sig[i] = Math.round(0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2]);
+    }
+    return sig;
+  }
+
+  function signatureDiff(sigA, sigB) {
+    if (!sigA || !sigB || sigA.length !== sigB.length) return 255;
+    let sum = 0;
+    for (let i = 0; i < sigA.length; i++) {
+      sum += Math.abs(sigA[i] - sigB[i]);
+    }
+    return sum / sigA.length;
+  }
+
+  function resizeToDataUrl(source, srcW, srcH, maxWidth, quality) {
+    const scale = Math.min(1, maxWidth / Math.max(1, srcW));
+    const tw = Math.max(1, Math.round(srcW * scale));
+    const th = Math.max(1, Math.round(srcH * scale));
+    const c = document.createElement('canvas');
+    c.width = tw;
+    c.height = th;
+    c.getContext('2d').drawImage(source, 0, 0, tw, th);
+    return c.toDataURL('image/jpeg', quality);
+  }
+
+  /* =========================================================
+     ESTADO DE LA APP Y REFERENCIAS DOM
+     ========================================================= */
+  let cars = [];
+  let meta = loadMeta();
+  let activeTab = 'garage';
+  let currentFilter = 'all';
+  let antiFakeActive = true;
+  let isAutoMode = false;
+
+  let cameraStream = null;
+  let videoTrack = null;
+  let torchActive = false;
+
+  let aiModel = null;
+  let aiLoading = false;
+  let autoLoopTimeoutId = null;
+  let isDetecting = false;
+  let stableHits = 0;
+  let cooldownUntil = 0;
+  let lastAutoSignature = null;
+
+  let modalOpen = false;
+  let editingCarId = null;
+  let pendingImageUrl = '';
+  let pendingQuality = null;
+  let pendingConfidence = null;
+  let pendingSource = 'manual';
+  let pendingPlateMasked = false;
+
+  let plateModeActive = false;
+  let plateStyle = 'blur'; // 'blur' | 'black'
+  let plateDirty = false;
+  let plateUndoStack = [];
+  let plateDragging = false;
+  let plateStartX = 0;
+  let plateStartY = 0;
+  let plateDragBase = null;
+
+  let hudTimeoutId = null;
+  let dragRafId = null;
+  let dragTimerIds = [];
+  let quizState = { streak: 0, question: null, answered: false };
+
+  const netStatus = document.getElementById('netStatus');
+  const aiStatus = document.getElementById('aiStatus');
+  const scannerSection = document.getElementById('scannerSection');
+  const garageSection = document.getElementById('garageSection');
+  const garageList = document.getElementById('garageList');
+  const dynamicTabPanel = document.getElementById('dynamicTabPanel');
+
+  const cameraViewport = document.getElementById('cameraViewport');
+  const videoFeed = document.getElementById('videoFeed');
+  const detectionCanvas = document.getElementById('detectionCanvas');
+  const hudStatus = document.getElementById('hudStatus');
+  const cameraFlash = document.getElementById('cameraFlash');
+  const captureCanvas = document.getElementById('captureCanvas');
+  const photoFallbackInput = document.getElementById('photoFallbackInput');
+
+  const antiFakeBtn = document.getElementById('antiFakeToggle');
+  const antiFakeIndicator = document.getElementById('antiFakeIndicator');
+  const shutterBtn = document.getElementById('shutterBtn');
+  const torchToggle = document.getElementById('torchToggle');
+  const modeManualBtn = document.getElementById('modeManual');
+  const modeAutoBtn = document.getElementById('modeAuto');
+
+  const filterButtons = document.querySelectorAll('.filter-chip');
+  const dockButtons = document.querySelectorAll('.dock-btn');
+
+  const captureModal = document.getElementById('captureModal');
+  const modalTitle = document.getElementById('modalTitle');
+  const previewBadge = document.getElementById('previewBadge');
+  const previewImage = document.getElementById('previewImage');
+  const previewEmpty = document.getElementById('previewEmpty');
+  const plateCanvas = document.getElementById('plateCanvas');
+  const plateToolbar = document.getElementById('plateToolbar');
+  const plateToggleBtn = document.getElementById('plateToggleBtn');
+  const plateStyleBtn = document.getElementById('plateStyleBtn');
+  const plateUndoBtn = document.getElementById('plateUndoBtn');
+  const plateHint = document.getElementById('plateHint');
+  const qualityBar = document.getElementById('qualityBar');
+
+  const carNameInput = document.getElementById('carNameInput');
+  const carYearInput = document.getElementById('carYearInput');
+  const carPowerInput = document.getElementById('carPowerInput');
+  const carWeightInput = document.getElementById('carWeightInput');
+  const carScoreInput = document.getElementById('carScoreInput');
+  const modalMsg = document.getElementById('modalMsg');
+  const analyzeVisionBtn = document.getElementById('analyzeVisionBtn');
+  const saveCaptureBtn = document.getElementById('saveCaptureBtn');
+  const downloadCaptureBtn = document.getElementById('downloadCaptureBtn');
+  const discardCaptureBtn = document.getElementById('discardCaptureBtn');
+  const importBackupInput = document.getElementById('importBackupInput');
+
+  /* =========================================================
+     HUD, RED Y FLASH
+     ========================================================= */
+  function hasLiveVideo() {
+    return Boolean(videoFeed && videoFeed.readyState >= 2 && videoFeed.videoWidth > 0);
+  }
+
+  function getDefaultHudText() {
+    if (isAutoMode) {
+      if (aiLoading) return 'Cargando modelo local...';
+      if (!aiModel) return 'Auto-Detección detenida';
+      if (!hasLiveVideo()) return 'Sin cámara activa';
+      return 'Escaneando vehículos en tiempo real...';
+    }
+    return hasLiveVideo()
+      ? 'Modo manual · Listo para capturar'
+      : 'Sin cámara · Toca el disparador para foto';
+  }
+
+  function setHudStatus(text, temporaryMs) {
+    if (!hudStatus) return;
+    if (hudTimeoutId) {
+      clearTimeout(hudTimeoutId);
+      hudTimeoutId = null;
+    }
+    hudStatus.textContent = text;
+    if (temporaryMs) {
+      hudTimeoutId = setTimeout(function() {
+        hudTimeoutId = null;
+        hudStatus.textContent = getDefaultHudText();
+      }, temporaryMs);
+    }
+  }
+
+  function updateOnlineStatus() {
+    if (!netStatus) return;
+    if (navigator.onLine) {
+      netStatus.textContent = 'ONLINE';
+      netStatus.classList.add('active');
+      netStatus.classList.remove('offline');
+    } else {
+      netStatus.textContent = 'OFFLINE';
+      netStatus.classList.remove('active');
+      netStatus.classList.add('offline');
+    }
+  }
+
+  window.addEventListener('online', updateOnlineStatus);
+  window.addEventListener('offline', updateOnlineStatus);
+  updateOnlineStatus();
+
+  function triggerFlash() {
+    if (!cameraFlash) return;
+    cameraFlash.classList.add('is-flashing');
+    requestAnimationFrame(function() {
+      setTimeout(function() { cameraFlash.classList.remove('is-flashing'); }, 40);
     });
   }
-  </script>
+
+  /* =========================================================
+     EDITOR DE MATRÍCULAS (CANVAS)
+     ========================================================= */
+  function resetPlateEditorState() {
+    plateModeActive = false;
+    plateDirty = false;
+    plateUndoStack = [];
+    plateDragging = false;
+    plateDragBase = null;
+    if (plateCanvas) plateCanvas.classList.add('hidden-util');
+    if (plateToggleBtn) plateToggleBtn.textContent = 'Tapar matrícula';
+    if (plateStyleBtn) plateStyleBtn.classList.add('hidden-util');
+    if (plateUndoBtn) {
+      plateUndoBtn.classList.add('hidden-util');
+      plateUndoBtn.disabled = true;
+    }
+    if (plateHint) plateHint.classList.add('hidden-util');
+  }
+
+  function loadImageIntoPlateCanvas(dataUrl) {
+    return new Promise(function(resolve, reject) {
+      const img = new Image();
+      img.onload = function() {
+        const maxW = 800;
+        const scale = Math.min(1, maxW / Math.max(1, img.naturalWidth));
+        plateCanvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        plateCanvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        const ctx = plateCanvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, plateCanvas.width, plateCanvas.height);
+        resolve();
+      };
+      img.onerror = reject;
+      img.src = dataUrl;
+    });
+  }
+
+  function applyMaskToRect(ctx, x, y, w, h, mode) {
+    const rx = Math.max(0, Math.round(Math.min(x, x + w)));
+    const ry = Math.max(0, Math.round(Math.min(y, y + h)));
+    const rw = Math.min(plateCanvas.width - rx, Math.round(Math.abs(w)));
+    const rh = Math.min(plateCanvas.height - ry, Math.round(Math.abs(h)));
+    if (rw < 6 || rh < 6) return false;
+
+    if (mode === 'black') {
+      ctx.fillStyle = '#060913';
+      ctx.fillRect(rx, ry, rw, rh);
+    } else {
+      const blockW = Math.max(4, Math.round(rw / 10));
+      const blockH = Math.max(3, Math.round(rh / 5));
+      const tmp = document.createElement('canvas');
+      tmp.width = blockW;
+      tmp.height = blockH;
+      const tctx = tmp.getContext('2d');
+      tctx.drawImage(plateCanvas, rx, ry, rw, rh, 0, 0, blockW, blockH);
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(tmp, 0, 0, blockW, blockH, rx, ry, rw, rh);
+      ctx.restore();
+    }
+    return true;
+  }
+
+  function getCanvasPointerPos(evt) {
+    const rect = plateCanvas.getBoundingClientRect();
+    return {
+      x: (evt.clientX - rect.left) * (plateCanvas.width / Math.max(1, rect.width)),
+      y: (evt.clientY - rect.top) * (plateCanvas.height / Math.max(1, rect.height))
+    };
+  }
+
+  if (plateToggleBtn) {
+    plateToggleBtn.addEventListener('click', async function() {
+      if (!isSafeImageSrc(pendingImageUrl)) return;
+      if (!plateModeActive) {
+        await loadImageIntoPlateCanvas(pendingImageUrl);
+        plateModeActive = true;
+        previewImage.classList.add('hidden-util');
+        plateCanvas.classList.remove('hidden-util');
+        plateToggleBtn.textContent = 'Listo (cerrar editor)';
+        plateStyleBtn.classList.remove('hidden-util');
+        plateUndoBtn.classList.remove('hidden-util');
+        plateHint.classList.remove('hidden-util');
+      } else {
+        if (plateDirty) {
+          pendingImageUrl = plateCanvas.toDataURL('image/jpeg', 0.85);
+          previewImage.src = pendingImageUrl;
+          pendingPlateMasked = true;
+        }
+        plateModeActive = false;
+        plateCanvas.classList.add('hidden-util');
+        previewImage.classList.remove('hidden-util');
+        plateToggleBtn.textContent = pendingPlateMasked ? 'Editar matrícula ✓' : 'Tapar matrícula';
+        plateStyleBtn.classList.add('hidden-util');
+        plateUndoBtn.classList.add('hidden-util');
+        plateHint.classList.add('hidden-util');
+      }
+    });
+  }
+
+  if (plateStyleBtn) {
+    plateStyleBtn.addEventListener('click', function() {
+      plateStyle = plateStyle === 'blur' ? 'black' : 'blur';
+      plateStyleBtn.textContent = plateStyle === 'blur' ? 'Modo: Difuminar' : 'Modo: Barra negra';
+    });
+  }
+
+  if (plateUndoBtn) {
+    plateUndoBtn.addEventListener('click', function() {
+      if (!plateUndoStack.length) return;
+      const prev = plateUndoStack.pop();
+      plateCanvas.getContext('2d').putImageData(prev, 0, 0);
+      plateUndoBtn.disabled = plateUndoStack.length === 0;
+      if (plateUndoStack.length === 0) {
+        plateDirty = false;
+      }
+    });
+  }
+
+  if (plateCanvas) {
+    plateCanvas.addEventListener('pointerdown', function(evt) {
+      if (!plateModeActive) return;
+      evt.preventDefault();
+      plateCanvas.setPointerCapture(evt.pointerId);
+      const pos = getCanvasPointerPos(evt);
+      plateDragging = true;
+      plateStartX = pos.x;
+      plateStartY = pos.y;
+      plateDragBase = plateCanvas.getContext('2d').getImageData(0, 0, plateCanvas.width, plateCanvas.height);
+    });
+
+    plateCanvas.addEventListener('pointermove', function(evt) {
+      if (!plateDragging || !plateDragBase) return;
+      evt.preventDefault();
+      const pos = getCanvasPointerPos(evt);
+      const ctx = plateCanvas.getContext('2d');
+      ctx.putImageData(plateDragBase, 0, 0);
+      ctx.save();
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 6]);
+      ctx.strokeRect(plateStartX, plateStartY, pos.x - plateStartX, pos.y - plateStartY);
+      ctx.restore();
+    });
+
+    plateCanvas.addEventListener('pointerup', function(evt) {
+      if (!plateDragging || !plateDragBase) return;
+      evt.preventDefault();
+      const pos = getCanvasPointerPos(evt);
+      const ctx = plateCanvas.getContext('2d');
+      ctx.putImageData(plateDragBase, 0, 0);
+      if (applyMaskToRect(ctx, plateStartX, plateStartY, pos.x - plateStartX, pos.y - plateStartY, plateStyle)) {
+        plateUndoStack.push(plateDragBase);
+        if (plateUndoStack.length > 6) plateUndoStack.shift();
+        plateUndoBtn.disabled = false;
+        plateDirty = true;
+        pendingPlateMasked = true;
+      }
+      plateDragging = false;
+      plateDragBase = null;
+    });
+
+    plateCanvas.addEventListener('pointercancel', function() {
+      if (plateDragBase) {
+        plateCanvas.getContext('2d').putImageData(plateDragBase, 0, 0);
+      }
+      plateDragging = false;
+      plateDragBase = null;
+    });
+  }
+
+  /* =========================================================
+     MODAL DE CAPTURA / EDICIÓN + GEMINI VISION PROXY OPCIONAL
+     ========================================================= */
+  function openCaptureModal(opts) {
+    resetPlateEditorState();
+    editingCarId = opts.editId !== undefined ? opts.editId : null;
+    pendingImageUrl = isSafeImageSrc(opts.image) ? opts.image : '';
+    pendingQuality = opts.quality || null;
+    pendingConfidence = opts.confidence !== undefined ? opts.confidence : null;
+    pendingSource = opts.source || 'manual';
+    pendingPlateMasked = Boolean(opts.plateMasked);
+    modalOpen = true;
+
+    clearDetectionOverlay();
+
+    modalTitle.textContent = editingCarId !== null ? 'Editar ficha' : 'Captura lista';
+    saveCaptureBtn.textContent = editingCarId !== null ? 'Guardar cambios' : 'Guardar en garaje';
+
+    const hasImg = isSafeImageSrc(pendingImageUrl);
+    previewImage.src = hasImg ? pendingImageUrl : '';
+    previewImage.classList.toggle('hidden-util', !hasImg);
+    previewEmpty.classList.toggle('hidden-util', hasImg);
+    plateToolbar.classList.toggle('hidden-util', !hasImg);
+    if (hasImg) {
+      plateToggleBtn.textContent = pendingPlateMasked ? 'Editar matrícula ✓' : 'Tapar matrícula';
+    }
+    downloadCaptureBtn.disabled = !hasImg;
+
+    // Mostrar botón Gemini Vision solo cuando existe imagen y proxy HTTPS configurado
+    const hasProxy = Boolean(getVisionEndpoint());
+    analyzeVisionBtn.classList.toggle('hidden-util', !(hasImg && hasProxy));
+
+    carNameInput.value = opts.name !== undefined ? opts.name : '';
+    carYearInput.value = String(opts.year || new Date().getFullYear());
+    carPowerInput.value = opts.powerHp ? String(opts.powerHp) : '';
+    carWeightInput.value = opts.weightKg ? String(opts.weightKg) : '';
+    carScoreInput.value = opts.score !== null && opts.score !== undefined ? String(opts.score) : '';
+    modalMsg.textContent = '';
+
+    // Estado Anti-Fake + barra de nitidez Laplaciana
+    let badgeVerified;
+    if (editingCarId !== null) {
+      badgeVerified = Boolean(opts.verified);
+    } else if (!antiFakeActive) {
+      badgeVerified = false;
+    } else {
+      badgeVerified = pendingQuality ? pendingQuality.passed : false;
+    }
+
+    if (badgeVerified) {
+      previewBadge.textContent = '✓ VERIFICADA';
+      previewBadge.className = 'pill active';
+    } else {
+      previewBadge.textContent = antiFakeActive || editingCarId !== null ? '⚠ SIN VERIFICAR' : '⚠ ANTI-FAKE OFF';
+      previewBadge.className = 'pill offline';
+    }
+
+    if (pendingQuality) {
+      qualityBar.textContent = (pendingQuality.passed ? '✓ Anti-Fake OK: ' : '⚠ Anti-Fake: ') +
+        pendingQuality.reason + ' · Nitidez ' + pendingQuality.sharpness + ' · Luz ' + pendingQuality.brightness;
+      qualityBar.className = 'quality-bar ' + (pendingQuality.passed ? 'ok' : 'bad');
+    } else if (opts.sharpness !== null && opts.sharpness !== undefined) {
+      qualityBar.textContent = 'Nitidez guardada: Var ' + opts.sharpness;
+      qualityBar.className = 'quality-bar ' + (opts.verified ? 'ok' : 'bad');
+    } else {
+      qualityBar.textContent = editingCarId !== null
+        ? 'Ficha sin medición de nitidez en cámara'
+        : 'Sin medición de nitidez';
+      qualityBar.className = 'quality-bar';
+    }
+
+    captureModal.classList.add('open');
+    captureModal.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeCaptureModal() {
+    if (plateModeActive) {
+      plateModeActive = false;
+    }
+    resetPlateEditorState();
+    modalOpen = false;
+    editingCarId = null;
+    pendingImageUrl = '';
+    pendingQuality = null;
+    pendingConfidence = null;
+    modalMsg.textContent = '';
+    captureModal.classList.remove('open');
+    captureModal.setAttribute('aria-hidden', 'true');
+    setHudStatus(getDefaultHudText());
+  }
+
+  captureModal.addEventListener('click', function(e) {
+    if (e.target === captureModal) closeCaptureModal();
+  });
+
+  analyzeVisionBtn.addEventListener('click', async function() {
+    const endpoint = getVisionEndpoint();
+    if (!endpoint || !pendingImageUrl) return;
+    analyzeVisionBtn.disabled = true;
+    modalMsg.style.color = 'var(--accent-cyan)';
+    modalMsg.textContent = 'Consultando proxy Gemini Vision...';
+    try {
+      const resp = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          imageBase64: pendingImageUrl,
+          antiFake: antiFakeActive,
+          sharpness: pendingQuality ? pendingQuality.sharpness : null
+        })
+      });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const data = await resp.json();
+      if (data.name) carNameInput.value = String(data.name);
+      if (data.year) carYearInput.value = String(data.year);
+      if (data.powerHp) carPowerInput.value = String(data.powerHp);
+      if (data.weightKg) carWeightInput.value = String(data.weightKg);
+      if (data.score !== undefined && data.score !== null) carScoreInput.value = String(data.score);
+      modalMsg.style.color = 'var(--accent-lime)';
+      modalMsg.textContent = '✓ Datos recibidos de Gemini Vision. Revísalos antes de guardar.';
+    } catch (err) {
+      modalMsg.style.color = 'var(--accent-amber)';
+      modalMsg.textContent = 'Error en proxy Vision: ' + err.message;
+    } finally {
+      analyzeVisionBtn.disabled = false;
+    }
+  });
+
+  saveCaptureBtn.addEventListener('click', async function() {
+    if (plateModeActive && plateDirty) {
+      pendingImageUrl = plateCanvas.toDataURL('image/jpeg', 0.85);
+      pendingPlateMasked = true;
+    }
+
+    const name = carNameInput.value.trim() || ('Captura #' + (cars.length + 1));
+    const yearNum = parseInt(carYearInput.value, 10);
+    const year = Number.isFinite(yearNum) && yearNum >= 1900 && yearNum <= 2035 ? yearNum : new Date().getFullYear();
+    const powerHp = parsePositiveNumber(carPowerInput.value);
+    const weightKg = parsePositiveNumber(carWeightInput.value);
+    const score = parseScore(carScoreInput.value);
+    const rarity = getRarityFromScore(score);
+
+    if (editingCarId !== null) {
+      const idx = cars.findIndex(function(c) { return String(c.id) === String(editingCarId); });
+      if (idx === -1) {
+        closeCaptureModal();
+        return;
+      }
+      const updated = Object.assign({}, cars[idx], {
+        name: name,
+        year: year,
+        powerHp: powerHp,
+        weightKg: weightKg,
+        score: score,
+        rarity: rarity,
+        image: pendingImageUrl,
+        plateMasked: pendingPlateMasked
+      });
+      cars[idx] = updated;
+      await idbPut(updated);
+      closeCaptureModal();
+      renderGarage();
+      setHudStatus('✓ Ficha actualizada', 2000);
+      return;
+    }
+
+    const verified = antiFakeActive && Boolean(pendingQuality && pendingQuality.passed);
+    const newCar = {
+      id: Date.now(),
+      name: name,
+      year: year,
+      powerHp: powerHp,
+      weightKg: weightKg,
+      score: score,
+      confidence: pendingConfidence,
+      rarity: rarity,
+      verified: verified,
+      sharpness: pendingQuality ? pendingQuality.sharpness : null,
+      plateMasked: pendingPlateMasked,
+      source: pendingSource,
+      createdAt: new Date().toISOString(),
+      image: pendingImageUrl
+    };
+
+    cars.unshift(newCar);
+    await idbPut(newCar);
+
+    closeCaptureModal();
+    currentFilter = 'all';
+    filterButtons.forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-filter') === 'all');
+    });
+    switchTab('garage');
+    setHudStatus(verified ? '✓ Guardado y verificado' : 'Guardado (sin verificar)', 2200);
+  });
+
+  downloadCaptureBtn.addEventListener('click', function() {
+    let url = pendingImageUrl;
+    if (plateModeActive && plateDirty) {
+      url = plateCanvas.toDataURL('image/jpeg', 0.85);
+    }
+    if (!isSafeImageSrc(url)) return;
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'apexdex-captura-' + Date.now() + '.jpg';
+    a.click();
+    modalMsg.style.color = 'var(--accent-lime)';
+    modalMsg.textContent = '✓ Descarga iniciada.';
+  });
+
+  discardCaptureBtn.addEventListener('click', function() {
+    closeCaptureModal();
+  });
+
+  /* =========================================================
+     CÁMARA, CAPTURA Y DETECCIÓN EN TIEMPO REAL
+     ========================================================= */
+  function captureManualFromVideo() {
+    if (modalOpen || !hasLiveVideo()) return;
+    const vw = videoFeed.videoWidth;
+    const vh = videoFeed.videoHeight;
+    captureCanvas.width = vw;
+    captureCanvas.height = vh;
+    captureCanvas.getContext('2d').drawImage(videoFeed, 0, 0, vw, vh);
+    const quality = evaluateImageQuality(captureCanvas, vw, vh);
+    const imageUrl = resizeToDataUrl(captureCanvas, vw, vh, 960, 0.84);
+    triggerFlash();
+    openCaptureModal({
+      image: imageUrl,
+      quality: quality,
+      name: '',
+      source: 'manual'
+    });
+  }
+
+  antiFakeBtn.addEventListener('click', function() {
+    antiFakeActive = !antiFakeActive;
+    if (antiFakeActive) {
+      antiFakeBtn.classList.remove('off-warn');
+      antiFakeBtn.classList.add('active');
+      antiFakeIndicator.textContent = '✓ ANTI-FAKE ON';
+      setHudStatus('Anti-Fake activo (nitidez Laplaciana)', 2000);
+    } else {
+      antiFakeBtn.classList.remove('active');
+      antiFakeBtn.classList.add('off-warn');
+      antiFakeIndicator.textContent = '⚠ ANTI-FAKE OFF';
+      setHudStatus('Anti-Fake desactivado', 1800);
+    }
+  });
+
+  shutterBtn.addEventListener('click', function() {
+    if (modalOpen) return;
+    if (hasLiveVideo()) {
+      captureManualFromVideo();
+    } else {
+      setHudStatus('Abriendo cámara/galería...', 2000);
+      photoFallbackInput.click();
+    }
+  });
+
+  photoFallbackInput.addEventListener('change', function() {
+    const file = photoFallbackInput.files && photoFallbackInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      const img = new Image();
+      img.onload = function() {
+        const quality = evaluateImageQuality(img, img.naturalWidth, img.naturalHeight);
+        const imageUrl = resizeToDataUrl(img, img.naturalWidth, img.naturalHeight, 960, 0.84);
+        triggerFlash();
+        openCaptureModal({
+          image: imageUrl,
+          quality: quality,
+          name: '',
+          source: 'manual'
+        });
+      };
+      img.onerror = function() {
+        setHudStatus('No se pudo leer esa imagen', 2400);
+      };
+      img.src = evt.target.result;
+    };
+    reader.readAsDataURL(file);
+    photoFallbackInput.value = '';
+  });
+
+  torchToggle.addEventListener('click', async function() {
+    if (!videoTrack || typeof videoTrack.getCapabilities !== 'function') {
+      setHudStatus('Linterna no disponible sin cámara', 2200);
+      return;
+    }
+    const caps = videoTrack.getCapabilities();
+    if (!caps || !caps.torch) {
+      setHudStatus('Linterna no soportada en este navegador', 2200);
+      return;
+    }
+    const next = !torchActive;
+    try {
+      await videoTrack.applyConstraints({ advanced: [{ torch: next }] });
+      torchActive = next;
+      torchToggle.classList.toggle('torch-on', torchActive);
+      torchToggle.textContent = torchActive ? 'LINTR ON' : 'LINTR';
+    } catch (e) {
+      setHudStatus('No se pudo controlar la linterna', 2200);
+    }
+  });
+
+  function clearDetectionOverlay() {
+    const ctx = detectionCanvas.getContext('2d');
+    if (ctx) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, detectionCanvas.width, detectionCanvas.height);
+    }
+  }
+
+  function drawDetections(detections, bestMatch) {
+    if (!hasLiveVideo()) return;
+    const cw = detectionCanvas.clientWidth;
+    const ch = detectionCanvas.clientHeight;
+    if (!cw || !ch) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (detectionCanvas.width !== Math.round(cw * dpr) || detectionCanvas.height !== Math.round(ch * dpr)) {
+      detectionCanvas.width = Math.round(cw * dpr);
+      detectionCanvas.height = Math.round(ch * dpr);
+    }
+
+    const ctx = detectionCanvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cw, ch);
+
+    const vw = videoFeed.videoWidth;
+    const vh = videoFeed.videoHeight;
+    const scale = Math.max(cw / vw, ch / vh);
+    const offsetX = (vw * scale - cw) / 2;
+    const offsetY = (vh * scale - ch) / 2;
+
+    detections.forEach(function(item) {
+      const x = item.bbox[0] * scale - offsetX;
+      const y = item.bbox[1] * scale - offsetY;
+      const w = item.bbox[2] * scale;
+      const h = item.bbox[3] * scale;
+      const isTarget = bestMatch && item === bestMatch;
+      const color = isTarget ? '#10b981' : '#00f0ff';
+      const label = (VEHICLE_LABELS[item.class] || item.class).toUpperCase() + ' ' + Math.round(item.score * 100) + '%';
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = isTarget ? 3 : 2;
+      ctx.strokeRect(x, y, w, h);
+
+      ctx.font = 'bold 11px -apple-system, BlinkMacSystemFont, sans-serif';
+      const tw = ctx.measureText(label).width;
+      const ty = y > 22 ? y - 20 : y + 4;
+      ctx.fillStyle = 'rgba(6, 9, 19, 0.85)';
+      ctx.fillRect(x, ty, tw + 10, 18);
+      ctx.fillStyle = color;
+      ctx.fillText(label, x + 5, ty + 13);
+    });
+  }
+
+  function loadScriptOnce(src) {
+    return new Promise(function(resolve, reject) {
+      const existing = document.querySelector('script[src="' + src + '"]');
+      if (existing) {
+        if (existing.dataset.loaded === 'true') { resolve(); return; }
+        existing.addEventListener('load', resolve, { once: true });
+        existing.addEventListener('error', function() { reject(new Error('Fallo ' + src)); }, { once: true });
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.addEventListener('load', function() { s.dataset.loaded = 'true'; resolve(); }, { once: true });
+      s.addEventListener('error', function() { reject(new Error('Fallo ' + src)); }, { once: true });
+      document.head.appendChild(s);
+    });
+  }
+
+  async function ensureAiModel() {
+    if (aiModel) return aiModel;
+    if (aiLoading) return null;
+    aiLoading = true;
+    aiStatus.textContent = 'CARGANDO IA';
+    aiStatus.classList.remove('active');
+    setHudStatus('Cargando detector local (1.ª vez)...');
+    try {
+      if (!window.tf) await loadScriptOnce(TFJS_URL);
+      if (!window.cocoSsd) await loadScriptOnce(COCO_URL);
+      aiModel = await window.cocoSsd.load({ base: 'lite_mobilenet_v2' });
+      aiLoading = false;
+      return aiModel;
+    } catch (e) {
+      aiLoading = false;
+      aiStatus.textContent = 'IA ERROR';
+      setHudStatus('No se pudo cargar COCO-SSD (red/bloqueador)', 3000);
+      return null;
+    }
+  }
+
+  function stopAutoLoop() {
+    if (autoLoopTimeoutId) {
+      clearTimeout(autoLoopTimeoutId);
+      autoLoopTimeoutId = null;
+    }
+    stableHits = 0;
+    clearDetectionOverlay();
+  }
+
+  function scheduleNextDetection() {
+    if (!isAutoMode || activeTab !== 'garage') return;
+    autoLoopTimeoutId = setTimeout(runDetectionStep, DETECT_INTERVAL_MS);
+  }
+
+  async function autoCaptureVehicle(label, confidencePct) {
+    const vw = videoFeed.videoWidth;
+    const vh = videoFeed.videoHeight;
+    const quality = evaluateImageQuality(videoFeed, vw, vh);
+    if (antiFakeActive && !quality.passed) {
+      setHudStatus('Descartada por Anti-Fake: ' + quality.reason, 2200);
+      return;
+    }
+
+    const sig = computeFrameSignature(videoFeed);
+    if (lastAutoSignature && signatureDiff(sig, lastAutoSignature) < MIN_FRAME_DIFF) {
+      setHudStatus('Mismo encuadre · Esperando coche nuevo', 1800);
+      return;
+    }
+
+    const imageUrl = resizeToDataUrl(videoFeed, vw, vh, 800, 0.78);
+    lastAutoSignature = sig;
+    cooldownUntil = Date.now() + AUTO_COOLDOWN_MS;
+
+    const newCar = {
+      id: Date.now(),
+      name: label + ' sin identificar',
+      year: new Date().getFullYear(),
+      powerHp: null,
+      weightKg: null,
+      score: null,
+      confidence: confidencePct,
+      rarity: 'Sin clasificar',
+      verified: antiFakeActive && quality.passed,
+      sharpness: quality.sharpness,
+      plateMasked: false,
+      source: 'auto',
+      createdAt: new Date().toISOString(),
+      image: imageUrl
+    };
+
+    cars.unshift(newCar);
+    await idbPut(newCar);
+    triggerFlash();
+    renderGarage();
+    setHudStatus('✓ ' + label + ' guardado (Nitidez ' + quality.sharpness + ')', 2200);
+  }
+
+  async function runDetectionStep() {
+    if (!isAutoMode || activeTab !== 'garage' || !aiModel) return;
+    if (modalOpen || document.hidden || !hasLiveVideo() || isDetecting) {
+      if (modalOpen || document.hidden) clearDetectionOverlay();
+      scheduleNextDetection();
+      return;
+    }
+
+    isDetecting = true;
+    try {
+      const predictions = await aiModel.detect(videoFeed);
+      if (!isAutoMode || activeTab !== 'garage') {
+        clearDetectionOverlay();
+        return;
+      }
+
+      const vehicles = predictions.filter(function(p) {
+        return Boolean(VEHICLE_LABELS[p.class]) && p.score >= MIN_CONFIDENCE;
+      });
+
+      const frameArea = videoFeed.videoWidth * videoFeed.videoHeight;
+      let bestMatch = null;
+      let bestArea = 0;
+      vehicles.forEach(function(p) {
+        const area = p.bbox[2] * p.bbox[3];
+        if (area / frameArea >= MIN_AREA_RATIO && area > bestArea) {
+          bestArea = area;
+          bestMatch = p;
+        }
+      });
+
+      drawDetections(vehicles, bestMatch);
+
+      if (Date.now() < cooldownUntil) {
+        stableHits = 0;
+        if (!hudTimeoutId) {
+          const secs = Math.ceil((cooldownUntil - Date.now()) / 1000);
+          setHudStatus((bestMatch ? 'En cuadro' : 'Escaneando') + ' · Espera ' + secs + 's');
+        }
+      } else if (bestMatch) {
+        stableHits += 1;
+        const label = VEHICLE_LABELS[bestMatch.class] || 'Vehículo';
+        const pct = Math.round(bestMatch.score * 100);
+        if (stableHits >= REQUIRED_STABLE_HITS) {
+          stableHits = 0;
+          await autoCaptureVehicle(label, pct);
+        } else {
+          setHudStatus('Fijando ' + label.toLowerCase() + ' (' + pct + '%)...');
+        }
+      } else {
+        stableHits = 0;
+        if (!hudTimeoutId) {
+          setHudStatus(vehicles.length ? 'Vehículo lejos · Acércate' : 'Escaneando vehículos en tiempo real...');
+        }
+      }
+    } catch (e) {
+      console.warn('Error en detección:', e);
+    } finally {
+      isDetecting = false;
+    }
+    scheduleNextDetection();
+  }
+
+  async function setMode(auto) {
+    if (auto && !hasLiveVideo()) {
+      setHudStatus('Activa la cámara para usar Auto-Detección', 2600);
+      modeManualBtn.classList.add('active');
+      modeAutoBtn.classList.remove('active');
+      cameraViewport.classList.remove('auto-scanning');
+      return;
+    }
+
+    isAutoMode = Boolean(auto);
+    modeManualBtn.classList.toggle('active', !isAutoMode);
+    modeAutoBtn.classList.toggle('active', isAutoMode);
+    cameraViewport.classList.toggle('auto-scanning', isAutoMode);
+
+    if (!isAutoMode) {
+      stopAutoLoop();
+      lastAutoSignature = null;
+      aiStatus.textContent = 'MANUAL';
+      aiStatus.classList.remove('active');
+      setHudStatus(getDefaultHudText());
+      return;
+    }
+
+    const model = await ensureAiModel();
+    if (!isAutoMode) return;
+    if (!model) {
+      isAutoMode = false;
+      modeManualBtn.classList.add('active');
+      modeAutoBtn.classList.remove('active');
+      cameraViewport.classList.remove('auto-scanning');
+      aiStatus.textContent = 'MANUAL';
+      return;
+    }
+
+    aiStatus.textContent = 'AUTO IA';
+    aiStatus.classList.add('active');
+    lastAutoSignature = null;
+    cooldownUntil = 0;
+    setHudStatus('Escaneando vehículos en tiempo real...');
+    stopAutoLoop();
+    if (activeTab === 'garage') runDetectionStep();
+  }
+
+  modeManualBtn.addEventListener('click', function() { setMode(false); });
+  modeAutoBtn.addEventListener('click', function() { setMode(true); });
+
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden) clearDetectionOverlay();
+  });
+
+  /* =========================================================
+     GARAJE
+     ========================================================= */
+  function renderGarage() {
+    const filtered = cars.filter(function(car) {
+      if (currentFilter === 'verified') return car.verified;
+      if (currentFilter === 'unverified') return !car.verified;
+      if (currentFilter === 'pending') return !isRatedCar(car);
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      garageList.innerHTML = '<div class="panel-card" style="text-align:center;color:var(--text-secondary);">No hay vehículos en este filtro.</div>';
+      return;
+    }
+
+    garageList.innerHTML = filtered.map(function(car) {
+      const rClass = rarityCssClass(car.rarity);
+      const mediaHtml = isSafeImageSrc(car.image)
+        ? '<img src="' + car.image + '" alt="' + escapeHtml(car.name) + '">'
+        : '<div class="card-placeholder">Sin foto · Demo GT</div>';
+
+      const verBadge = car.verified
+        ? '<span class="card-header-badge">✓ ANTI-FAKE</span>'
+        : '<span class="card-header-badge warn">⚠ SIN VERIFICAR</span>';
+      const plateBadge = car.plateMasked
+        ? '<span class="card-header-badge plate">MATRÍCULA OK</span>'
+        : '';
+
+      const metaParts = ['Año ' + car.year];
+      if (car.sharpness !== null) metaParts.push('Nitidez ' + car.sharpness);
+      if (car.confidence !== null) metaParts.push('IA ' + car.confidence + '%');
+      if (car.source === 'demo') metaParts.push('Demo');
+
+      return (
+        '<article class="car-card ' + (car.verified ? '' : 'unverified ') + (rClass ? 'rarity-' + rClass : '') + '">' +
+          '<div class="card-img-wrap">' +
+            mediaHtml +
+            '<div class="card-badges-left">' + verBadge + plateBadge + '</div>' +
+            '<div class="card-actions-top">' +
+              '<button type="button" class="card-icon-btn rev" data-rev-id="' + escapeHtml(car.id) + '">Rugir</button>' +
+              '<button type="button" class="card-icon-btn" data-edit-id="' + escapeHtml(car.id) + '">Editar</button>' +
+              '<button type="button" class="card-icon-btn delete" data-delete-id="' + escapeHtml(car.id) + '" aria-label="Eliminar">×</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="card-body">' +
+            '<div class="card-title-row">' +
+              '<div class="car-title">' + escapeHtml(car.name) + '</div>' +
+              '<span class="rarity-tag ' + rClass + '">' + escapeHtml(car.rarity) + '</span>' +
+            '</div>' +
+            '<div class="car-meta">' + escapeHtml(metaParts.join(' · ')) + '</div>' +
+            '<div class="specs-grid">' +
+              '<div class="spec-item"><div class="spec-label">Potencia</div><div class="spec-value">' + (car.powerHp ? escapeHtml(car.powerHp + ' CV') : 'Pendiente') + '</div></div>' +
+              '<div class="spec-item"><div class="spec-label">Peso</div><div class="spec-value">' + (car.weightKg ? escapeHtml(car.weightKg + ' kg') : '—') + '</div></div>' +
+              '<div class="spec-item"><div class="spec-label">Índice GT</div><div class="spec-value">' + (car.score !== null ? escapeHtml(car.score + ' pts') : 'Pendiente') + '</div></div>' +
+            '</div>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join('');
+  }
+
+  garageList.addEventListener('click', async function(e) {
+    const revBtn = e.target.closest('[data-rev-id]');
+    if (revBtn) {
+      const car = cars.find(function(c) { return String(c.id) === String(revBtn.getAttribute('data-rev-id')); });
+      if (car) {
+        const prof = CleanEngineSynth.getProfile(car);
+        const ok = CleanEngineSynth.playRev(car, 2.0);
+        setHudStatus(ok ? '🔊 ' + prof.label + ' — ' + car.name : 'Audio no disponible en este navegador', 2000);
+      }
+      return;
+    }
+
+    const editBtn = e.target.closest('[data-edit-id]');
+    if (editBtn) {
+      const car = cars.find(function(c) { return String(c.id) === String(editBtn.getAttribute('data-edit-id')); });
+      if (car) {
+        openCaptureModal({
+          editId: car.id,
+          image: car.image,
+          name: car.name,
+          year: car.year,
+          powerHp: car.powerHp,
+          weightKg: car.weightKg,
+          score: car.score,
+          verified: car.verified,
+          sharpness: car.sharpness,
+          confidence: car.confidence,
+          plateMasked: car.plateMasked,
+          source: car.source
+        });
+      }
+      return;
+    }
+
+    const delBtn = e.target.closest('[data-delete-id]');
+    if (delBtn) {
+      const targetId = delBtn.getAttribute('data-delete-id');
+      const target = cars.find(function(c) { return String(c.id) === String(targetId); });
+      if (!target) return;
+      if (!window.confirm('¿Eliminar "' + target.name + '" del garaje?')) return;
+      cars = cars.filter(function(c) { return String(c.id) !== String(targetId); });
+      await idbDelete(target.id);
+      renderGarage();
+      setHudStatus('Tarjeta eliminada', 1600);
+    }
+  });
+
+  filterButtons.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      filterButtons.forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      currentFilter = btn.getAttribute('data-filter') || 'all';
+      renderGarage();
+    });
+  });
+
+  /* =========================================================
+     DUELOS DRAG STRIP (400 m)
+     ========================================================= */
+  function clearDragTimers() {
+    if (dragRafId) {
+      cancelAnimationFrame(dragRafId);
+      dragRafId = null;
+    }
+    dragTimerIds.forEach(clearTimeout);
+    dragTimerIds = [];
+  }
+
+  function calcDragTimes(car) {
+    const hp = Number(car.powerHp) || 150;
+    const weightKg = Number(car.weightKg) || 1500;
+    const score = Number(car.score) || 70;
+    const lbs = weightKg / 0.45359;
+    const hpMetric = hp * 0.9863;
+    const raw400 = 5.825 * Math.cbrt(lbs / Math.max(40, hpMetric));
+    const gripFactor = 1.06 - (score / 100) * 0.08;
+    const t400 = Math.max(8.5, Math.min(22.0, raw400 * gripFactor));
+    const ptw = hp / (weightKg / 1000);
+    const t100 = Math.max(2.0, Math.min(14.5, 1180 / Math.max(50, ptw * (0.9 + (score / 100) * 0.16))));
+    return { t400: Number(t400.toFixed(2)), t100: Number(t100.toFixed(2)) };
+  }
+
+  function renderDuels() {
+    clearDragTimers();
+    const rated = cars.filter(isRatedCar);
+    if (rated.length < 2) {
+      dynamicTabPanel.innerHTML =
+        '<div class="panel-card">' +
+          '<div class="panel-title">Drag Strip (400 m)</div>' +
+          '<p class="panel-sub">Necesitas al menos 2 coches con <strong>Potencia (CV)</strong> e <strong>Índice GT</strong> asignados para correr. Edita tus capturas en el garaje.</p>' +
+        '</div>';
+      return;
+    }
+
+    const optsHtml = rated.map(function(c, i) {
+      return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + ' (' + c.powerHp + ' CV)</option>';
+    }).join('');
+
+    dynamicTabPanel.innerHTML =
+      '<div class="panel-card">' +
+        '<div class="panel-title">Drag Strip · 1/4 de milla (400 m)</div>' +
+        '<p class="panel-sub">Simulación basada en relación peso/potencia e Índice GT.</p>' +
+        '<div class="duel-pickers">' +
+          '<select id="duelCarA" class="select-ui" aria-label="Coche Carril 1">' + optsHtml + '</select>' +
+          '<select id="duelCarB" class="select-ui" aria-label="Coche Carril 2">' + optsHtml + '</select>' +
+        '</div>' +
+        '<div class="drag-lights">' +
+          '<span class="light-bulb" id="dl1"></span>' +
+          '<span class="light-bulb" id="dl2"></span>' +
+          '<span class="light-bulb" id="dl3"></span>' +
+          '<span class="light-bulb" id="dl4"></span>' +
+        '</div>' +
+        '<div class="drag-lane">' +
+          '<div class="drag-lane-head"><strong id="laneAName">Carril 1</strong><span id="laneATime">—</span></div>' +
+          '<div class="drag-track"><div class="drag-car-bar" id="laneABar"></div></div>' +
+        '</div>' +
+        '<div class="drag-lane">' +
+          '<div class="drag-lane-head"><strong id="laneBName">Carril 2</strong><span id="laneBTime">—</span></div>' +
+          '<div class="drag-track"><div class="drag-car-bar lane-b" id="laneBBar"></div></div>' +
+        '</div>' +
+        '<button type="button" class="btn-ui primary" id="launchDragBtn" style="width:100%;">¡Lanzar carrera!</button>' +
+        '<p id="dragResult" style="margin-top:10px;font-size:0.84rem;color:var(--accent-lime);min-height:20px;"></p>' +
+      '</div>';
+
+    const selA = document.getElementById('duelCarA');
+    const selB = document.getElementById('duelCarB');
+    selA.selectedIndex = 0;
+    selB.selectedIndex = 1;
+
+    const launchBtn = document.getElementById('launchDragBtn');
+    const resEl = document.getElementById('dragResult');
+
+    function updateLaneLabels() {
+      const a = rated.find(function(c) { return String(c.id) === selA.value; });
+      const b = rated.find(function(c) { return String(c.id) === selB.value; });
+      if (a) document.getElementById('laneAName').textContent = a.name;
+      if (b) document.getElementById('laneBName').textContent = b.name;
+    }
+    selA.addEventListener('change', updateLaneLabels);
+    selB.addEventListener('change', updateLaneLabels);
+    updateLaneLabels();
+
+    launchBtn.addEventListener('click', function() {
+      clearDragTimers();
+      const carA = rated.find(function(c) { return String(c.id) === selA.value; });
+      const carB = rated.find(function(c) { return String(c.id) === selB.value; });
+      if (!carA || !carB) return;
+
+      const barA = document.getElementById('laneABar');
+      const barB = document.getElementById('laneBBar');
+      const tAEl = document.getElementById('laneATime');
+      const tBEl = document.getElementById('laneBTime');
+      const lights = [document.getElementById('dl1'), document.getElementById('dl2'), document.getElementById('dl3'), document.getElementById('dl4')];
+
+      lights.forEach(function(l) { l.className = 'light-bulb'; });
+      barA.style.width = '0%';
+      barB.style.width = '0%';
+      tAEl.textContent = '0.00 s';
+      tBEl.textContent = '0.00 s';
+      resEl.textContent = 'Preparando salida...';
+      launchBtn.disabled = true;
+
+      dragTimerIds.push(setTimeout(function() { lights[0].classList.add('amber'); }, 300));
+      dragTimerIds.push(setTimeout(function() { lights[1].classList.add('amber'); }, 750));
+      dragTimerIds.push(setTimeout(function() { lights[2].classList.add('amber'); }, 1200));
+      dragTimerIds.push(setTimeout(function() {
+        lights[3].classList.add('green');
+        CleanEngineSynth.playRev(carA, 2.4);
+
+        const statsA = calcDragTimes(carA);
+        const statsB = calcDragTimes(carB);
+        const maxT = Math.max(statsA.t400, statsB.t400);
+        const animDur = 3600;
+        const start = performance.now();
+
+        function step(now) {
+          const elapsed = now - start;
+          const simTime = (elapsed / animDur) * maxT;
+          const pA = Math.min(1, simTime / statsA.t400);
+          const pB = Math.min(1, simTime / statsB.t400);
+
+          barA.style.width = (Math.pow(pA, 1.35) * 100).toFixed(1) + '%';
+          barB.style.width = (Math.pow(pB, 1.35) * 100).toFixed(1) + '%';
+          tAEl.textContent = Math.min(simTime, statsA.t400).toFixed(2) + ' s';
+          tBEl.textContent = Math.min(simTime, statsB.t400).toFixed(2) + ' s';
+
+          if (elapsed < animDur) {
+            dragRafId = requestAnimationFrame(step);
+          } else {
+            dragRafId = null;
+            launchBtn.disabled = false;
+            meta.duelsPlayed += 1;
+            saveMeta();
+            let msg;
+            if (carA.id === carB.id || statsA.t400 === statsB.t400) {
+              msg = 'Empate técnico: ' + statsA.t400 + ' s (0–100: ' + statsA.t100 + ' s).';
+            } else if (statsA.t400 < statsB.t400) {
+              msg = '🏆 Gana ' + carA.name + ' por ' + (statsB.t400 - statsA.t400).toFixed(2) + ' s · 0–100: ' + statsA.t100 + ' s.';
+            } else {
+              msg = '🏆 Gana ' + carB.name + ' por ' + (statsA.t400 - statsB.t400).toFixed(2) + ' s · 0–100: ' + statsB.t100 + ' s.';
+            }
+            resEl.textContent = msg;
+          }
+        }
+        dragRafId = requestAnimationFrame(step);
+      }, 1650));
+    });
+  }
+
+  /* =========================================================
+     QUIZ (SIN BUGS DE REBANADO NI EMPATES)
+     ========================================================= */
+  function buildQuizQuestion() {
+    const rated = cars.filter(isRatedCar);
+    const generators = [];
+
+    function sampleOptions(pool, count) {
+      const copy = pool.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+      }
+      return copy.slice(0, Math.min(count, copy.length));
+    }
+
+    function tryMetric(prompt, pool, getVal, fmtVal) {
+      if (pool.length < 2) return null;
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const opts = sampleOptions(pool, 4);
+        const vals = opts.map(getVal);
+        const maxV = Math.max.apply(null, vals);
+        const winners = opts.filter(function(c) { return getVal(c) === maxV; });
+        if (winners.length === 1) {
+          return {
+            prompt: prompt,
+            options: opts,
+            answerId: winners[0].id,
+            detail: winners[0].name + ' (' + fmtVal(maxV) + ')'
+          };
+        }
+      }
+      return null;
+    }
+
+    if (rated.length >= 2) {
+      generators.push(function() {
+        return tryMetric('¿Cuál tiene mayor Índice GT?', rated, function(c) { return c.score; }, function(v) { return v + ' pts'; });
+      });
+      generators.push(function() {
+        return tryMetric('¿Cuál entrega más potencia?', rated, function(c) { return c.powerHp; }, function(v) { return v + ' CV'; });
+      });
+      const weighted = rated.filter(function(c) { return c.weightKg && c.weightKg > 0; });
+      if (weighted.length >= 2) {
+        generators.push(function() {
+          return tryMetric('¿Cuál tiene mejor relación potencia/peso?', weighted, function(c) { return Math.round((c.powerHp / (c.weightKg / 1000)) * 10) / 10; }, function(v) { return v + ' CV/t'; });
+        });
+      }
+    }
+
+    if (cars.length >= 2) {
+      generators.push(function() {
+        return tryMetric('¿Cuál es el modelo más reciente?', cars, function(c) { return c.year; }, function(v) { return 'año ' + v; });
+      });
+    }
+
+    for (let i = generators.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = generators[i]; generators[i] = generators[j]; generators[j] = tmp;
+    }
+
+    for (let k = 0; k < generators.length; k++) {
+      const q = generators[k]();
+      if (q) return q;
+    }
+    return null;
+  }
+
+  function renderQuiz() {
+    if (!quizState.question) {
+      quizState.question = buildQuizQuestion();
+      quizState.answered = false;
+    }
+
+    if (!quizState.question) {
+      dynamicTabPanel.innerHTML =
+        '<div class="panel-card">' +
+          '<div class="panel-title">Quiz GT</div>' +
+          '<p class="panel-sub">Añade al menos 2 coches con datos distintos (potencia, índice o año) para generar preguntas.</p>' +
+        '</div>';
+      return;
+    }
+
+    const q = quizState.question;
+    dynamicTabPanel.innerHTML =
+      '<div class="panel-card">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+          '<div class="panel-title" style="margin:0;">Quiz GT</div>' +
+          '<span class="pill active">Racha: ' + quizState.streak + ' · Récord: ' + meta.quizBestStreak + '</span>' +
+        '</div>' +
+        '<p class="panel-sub" style="color:var(--text-primary);font-size:0.94rem;">' + escapeHtml(q.prompt) + '</p>' +
+        '<div id="quizOptionsWrap" style="display:flex;flex-direction:column;gap:8px;"></div>' +
+        '<p id="quizFeedback" style="margin-top:10px;font-size:0.84rem;min-height:20px;"></p>' +
+        '<button type="button" class="btn-ui primary hidden-util" id="nextQuizBtn" style="width:100%;margin-top:10px;">Siguiente pregunta</button>' +
+      '</div>';
+
+    const wrap = document.getElementById('quizOptionsWrap');
+    const fb = document.getElementById('quizFeedback');
+    const nextBtn = document.getElementById('nextQuizBtn');
+
+    q.options.forEach(function(opt) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'quiz-option';
+      btn.textContent = opt.name;
+      btn.addEventListener('click', function() {
+        if (quizState.answered) return;
+        quizState.answered = true;
+        const allBtns = wrap.querySelectorAll('.quiz-option');
+        allBtns.forEach(function(b) { b.disabled = true; });
+
+        if (opt.id === q.answerId) {
+          btn.classList.add('correct');
+          quizState.streak += 1;
+          meta.quizCorrect += 1;
+          if (quizState.streak > meta.quizBestStreak) meta.quizBestStreak = quizState.streak;
+          saveMeta();
+          fb.style.color = 'var(--accent-lime)';
+          fb.textContent = '✓ Correcto: ' + q.detail + '.';
+        } else {
+          btn.classList.add('wrong');
+          quizState.streak = 0;
+          fb.style.color = 'var(--accent-amber)';
+          fb.textContent = 'Era ' + q.detail + '.';
+        }
+        nextBtn.classList.remove('hidden-util');
+      });
+      wrap.appendChild(btn);
+    });
+
+    nextBtn.addEventListener('click', function() {
+      quizState.question = buildQuizQuestion();
+      quizState.answered = false;
+      renderQuiz();
+    });
+  }
+
+  /* =========================================================
+     ESTADÍSTICAS Y LOGROS
+     ========================================================= */
+  function renderStats() {
+    const total = cars.length;
+    const verifiedCount = cars.filter(function(c) { return c.verified; }).length;
+    const maskedCount = cars.filter(function(c) { return c.plateMasked; }).length;
+    const rated = cars.filter(isRatedCar);
+    const pendingCount = total - rated.length;
+    const avgScore = rated.length ? Math.round(rated.reduce(function(s, c) { return s + c.score; }, 0) / rated.length) : 0;
+    const avgHp = rated.length ? Math.round(rated.reduce(function(s, c) { return s + c.powerHp; }, 0) / rated.length) : 0;
+
+    const rarityCounts = { Legendario: 0, 'Épico': 0, Raro: 0, 'Común': 0, 'Sin clasificar': 0 };
+    cars.forEach(function(c) {
+      rarityCounts[c.rarity] = (rarityCounts[c.rarity] || 0) + 1;
+    });
+
+    const rarityColors = {
+      Legendario: '#f59e0b',
+      'Épico': '#a855f7',
+      Raro: '#00f0ff',
+      'Común': '#10b981',
+      'Sin clasificar': '#64748b'
+    };
+
+    const barsHtml = Object.keys(rarityCounts).map(function(key) {
+      const cnt = rarityCounts[key];
+      const pct = total ? Math.round((cnt / total) * 100) : 0;
+      return (
+        '<div class="bar-row">' +
+          '<div class="bar-row-head"><span>' + escapeHtml(key) + '</span><span>' + cnt + ' (' + pct + '%)</span></div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + rarityColors[key] + ';"></div></div>' +
+        '</div>'
+      );
+    }).join('');
+
+    const achievements = [
+      { name: 'Primer Arrancado', desc: '1+ coche en garaje', ok: total >= 1 },
+      { name: 'Lente Limpia', desc: '1+ foto verificada Anti-Fake', ok: verifiedCount >= 1 },
+      { name: 'Privacidad Pro', desc: '1+ matrícula tapada', ok: maskedCount >= 1 },
+      { name: 'Colección GT', desc: '5+ coches en garaje', ok: total >= 5 },
+      { name: 'Cazador Legendario', desc: '1+ coche Legendario', ok: rarityCounts.Legendario >= 1 },
+      { name: 'Piloto de Drag', desc: '1+ carrera Drag Strip', ok: meta.duelsPlayed >= 1 },
+      { name: 'Mecánico Experto', desc: 'Racha de 3+ en Quiz', ok: meta.quizBestStreak >= 3 }
+    ];
+
+    const achHtml = achievements.map(function(a) {
+      return (
+        '<div class="ach-item ' + (a.ok ? 'unlocked' : '') + '">' +
+          '<div class="ach-name">' + (a.ok ? '🏆 ' : '🔒 ') + escapeHtml(a.name) + '</div>' +
+          '<div class="ach-desc">' + escapeHtml(a.desc) + '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    dynamicTabPanel.innerHTML =
+      '<div class="panel-card">' +
+        '<div class="panel-title">Telemetría global</div>' +
+        '<div class="stats-grid">' +
+          '<div class="stat-box"><div class="stat-num">' + total + '</div><div class="stat-lbl">Coches</div></div>' +
+          '<div class="stat-box"><div class="stat-num" style="color:var(--accent-lime);">' + verifiedCount + '</div><div class="stat-lbl">Verificados</div></div>' +
+          '<div class="stat-box"><div class="stat-num" style="color:var(--accent-amber);">' + pendingCount + '</div><div class="stat-lbl">Sin IA</div></div>' +
+          '<div class="stat-box"><div class="stat-num" style="color:var(--accent-cyan);">' + avgScore + '</div><div class="stat-lbl">Media GT</div></div>' +
+          '<div class="stat-box"><div class="stat-num">' + avgHp + '</div><div class="stat-lbl">CV medios</div></div>' +
+          '<div class="stat-box"><div class="stat-num" style="color:#ff8bc2;">' + maskedCount + '</div><div class="stat-lbl">Matr. OK</div></div>' +
+        '</div>' +
+        '<div style="margin-top:12px;"><div class="panel-title" style="font-size:0.82rem;">Rarezas</div>' + barsHtml + '</div>' +
+      '</div>' +
+      '<div class="panel-card">' +
+        '<div class="panel-title">Logros verificados</div>' +
+        '<div class="ach-list">' + achHtml + '</div>' +
+      '</div>';
+  }
+
+  /* =========================================================
+     BACKUPS CON FIRMA SHA-256 + PROXY GEMINI VISION
+     ========================================================= */
+  function renderBackup() {
+    const savedEndpoint = getVisionEndpoint();
+    dynamicTabPanel.innerHTML =
+      '<div class="panel-card">' +
+        '<div class="panel-title">Copia de seguridad SHA-256</div>' +
+        '<p class="panel-sub">Exporta e importa todo tu garaje (incluidas fotos) verificando integridad con firma SHA-256.</p>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+          '<button type="button" class="btn-ui primary" id="btnExportBackup">Exportar JSON firmado</button>' +
+          '<button type="button" class="btn-ui" id="btnImportBackup">Importar JSON</button>' +
+          '<button type="button" class="btn-ui warn" id="btnResetDemo">Restaurar ejemplo</button>' +
+        '</div>' +
+        '<p id="backupStatus" style="margin-top:10px;font-size:0.8rem;color:var(--accent-lime);min-height:18px;word-break:break-word;"></p>' +
+      '</div>' +
+      '<div class="panel-card">' +
+        '<div class="panel-title">Proxy Gemini Vision (opcional)</div>' +
+        '<p class="panel-sub">Cuando despliegues tu función serverless (Cloudflare, Netlify o Vercel), pega aquí su URL HTTPS para activar la identificación real de marca/modelo sin exponer tu API Key.</p>' +
+        '<input type="url" class="input-ui" id="visionEndpointInput" placeholder="https://tu-proxy.workers.dev/analyze" value="' + escapeHtml(savedEndpoint) + '">' +
+        '<button type="button" class="btn-ui" id="saveVisionEndpointBtn" style="margin-top:8px;">Guardar endpoint</button>' +
+        '<p id="visionStatus" style="margin-top:8px;font-size:0.78rem;color:var(--text-secondary);"></p>' +
+      '</div>';
+
+    const statusEl = document.getElementById('backupStatus');
+
+    document.getElementById('btnExportBackup').addEventListener('click', async function() {
+      try {
+        const canonical = canonicalStringify(cars);
+        const hash = await sha256Hex(canonical);
+        const payload = {
+          format: 'apexdex-backup-v2',
+          exportedAt: new Date().toISOString(),
+          count: cars.length,
+          sha256: hash,
+          cars: cars
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'apexdex-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        statusEl.style.color = 'var(--accent-lime)';
+        statusEl.textContent = '✓ Exportado con firma SHA-256: ' + hash.slice(0, 16) + '...';
+      } catch (err) {
+        statusEl.style.color = 'var(--accent-amber)';
+        statusEl.textContent = 'Error firmando backup: ' + err.message;
+      }
+    });
+
+    document.getElementById('btnImportBackup').addEventListener('click', function() {
+      importBackupInput.click();
+    });
+
+    document.getElementById('btnResetDemo').addEventListener('click', async function() {
+      if (!window.confirm('Esto sustituirá tu garaje actual por los 3 coches de ejemplo. ¿Continuar?')) return;
+      cars = DEFAULT_CARS.map(normalizeCar);
+      await idbReplaceAll(cars);
+      localStorage.setItem(SEEDED_FLAG_KEY, '1');
+      statusEl.style.color = 'var(--accent-lime)';
+      statusEl.textContent = '✓ Datos de ejemplo restaurados en IndexedDB.';
+    });
+
+    document.getElementById('saveVisionEndpointBtn').addEventListener('click', function() {
+      const val = document.getElementById('visionEndpointInput').value.trim();
+      const vStatus = document.getElementById('visionStatus');
+      if (!val) {
+        localStorage.removeItem(VISION_URL_KEY);
+        vStatus.style.color = 'var(--text-secondary)';
+        vStatus.textContent = 'Endpoint borrado (modo local).';
+        return;
+      }
+      if (!/^https:\/\//i.test(val)) {
+        vStatus.style.color = 'var(--accent-amber)';
+        vStatus.textContent = 'La URL debe empezar por https://';
+        return;
+      }
+      localStorage.setItem(VISION_URL_KEY, val);
+      vStatus.style.color = 'var(--accent-lime)';
+      vStatus.textContent = '✓ Proxy guardado. Aparecerá "Analizar con Gemini Vision" en cada captura.';
+    });
+  }
+
+  importBackupInput.addEventListener('change', function() {
+    const file = importBackupInput.files && importBackupInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async function(evt) {
+      const statusEl = document.getElementById('backupStatus');
+      try {
+        const parsed = JSON.parse(String(evt.target.result));
+        let rawList = null;
+        let integrityNote = '';
+
+        if (Array.isArray(parsed)) {
+          rawList = parsed;
+          integrityNote = 'Sin firma SHA-256 (formato antiguo).';
+          if (!window.confirm('Este archivo no incluye firma SHA-256. ¿Importarlo de todos modos?')) return;
+        } else if (parsed && Array.isArray(parsed.cars)) {
+          rawList = parsed.cars;
+          const computed = await sha256Hex(canonicalStringify(parsed.cars));
+          if (parsed.sha256 && parsed.sha256 === computed) {
+            integrityNote = '✓ Firma SHA-256 válida.';
+          } else {
+            if (!window.confirm('¡Atención! La firma SHA-256 NO coincide (el archivo fue alterado o está dañado). ¿Importarlo igual?')) {
+              if (statusEl) {
+                statusEl.style.color = 'var(--accent-amber)';
+                statusEl.textContent = 'Importación cancelada por firma SHA-256 inválida.';
+              }
+              return;
+            }
+            integrityNote = '⚠ Importado con firma NO coincidente.';
+          }
+        } else {
+          throw new Error('Formato de archivo no válido.');
+        }
+
+        const normalized = rawList.map(normalizeCar).filter(Boolean);
+        if (!normalized.length) throw new Error('No se encontraron coches válidos en el JSON.');
+
+        const replace = window.confirm('¿Reemplazar tu garaje actual? (Cancelar = añadir sin borrar lo que ya tienes)');
+        if (replace) {
+          cars = normalized;
+        } else {
+          const existingIds = new Set(cars.map(function(c) { return String(c.id); }));
+          normalized.forEach(function(item) {
+            if (existingIds.has(String(item.id))) item.id = Date.now() + Math.floor(Math.random() * 100000);
+            cars.push(item);
+          });
+        }
+        await idbReplaceAll(cars);
+        if (statusEl) {
+          statusEl.style.color = 'var(--accent-lime)';
+          statusEl.textContent = integrityNote + ' Total actual: ' + cars.length + ' coches.';
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.style.color = 'var(--accent-amber)';
+          statusEl.textContent = 'Error importando backup: ' + err.message;
+        }
+      }
+    };
+    reader.readAsText(file);
+    importBackupInput.value = '';
+  });
+
+  /* =========================================================
+     NAVEGACIÓN DE PESTAÑAS
+     ========================================================= */
+  function switchTab(tab) {
+    activeTab = tab;
+    clearDragTimers();
+    CleanEngineSynth.stop();
+
+    dockButtons.forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+    });
+
+    if (tab === 'garage') {
+      scannerSection.classList.remove('hidden-util');
+      garageSection.classList.remove('hidden-util');
+      dynamicTabPanel.classList.add('hidden-util');
+      renderGarage();
+      if (isAutoMode && aiModel && hasLiveVideo()) {
+        stopAutoLoop();
+        runDetectionStep();
+      }
+      return;
+    }
+
+    stopAutoLoop();
+    scannerSection.classList.add('hidden-util');
+    garageSection.classList.add('hidden-util');
+    dynamicTabPanel.classList.remove('hidden-util');
+
+    if (tab === 'duels') renderDuels();
+    else if (tab === 'quiz') renderQuiz();
+    else if (tab === 'stats') renderStats();
+    else if (tab === 'backup') renderBackup();
+  }
+
+  dockButtons.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      switchTab(btn.getAttribute('data-tab') || 'garage');
+    });
+  });
+
+  /* =========================================================
+     INICIALIZACIÓN
+     ========================================================= */
+  async function initStorage() {
+    try {
+      await openDB();
+      let stored = await idbGetAll();
+      if (!stored.length) {
+        // Migración única desde localStorage si existía la versión previa
+        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacyRaw) {
+          try {
+            const legacyArr = JSON.parse(legacyRaw);
+            if (Array.isArray(legacyArr) && legacyArr.length) {
+              stored = legacyArr.map(normalizeCar).filter(Boolean);
+              await idbReplaceAll(stored);
+              localStorage.setItem(SEEDED_FLAG_KEY, '1');
+            }
+          } catch (e) {}
+        }
+      }
+      if (!stored.length && !localStorage.getItem(SEEDED_FLAG_KEY)) {
+        stored = DEFAULT_CARS.map(normalizeCar);
+        await idbReplaceAll(stored);
+        localStorage.setItem(SEEDED_FLAG_KEY, '1');
+      }
+      cars = stored;
+    } catch (e) {
+      idbAvailable = false;
+      cars = DEFAULT_CARS.map(normalizeCar);
+      setHudStatus('IndexedDB no disponible (modo sesión)', 2600);
+    }
+    renderGarage();
+  }
+
+  async function initCamera() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setHudStatus('Cámara directa no soportada · Usa el disparador');
+      return;
+    }
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false
+      });
+      videoTrack = cameraStream.getVideoTracks()[0] || null;
+      videoFeed.srcObject = cameraStream;
+      videoFeed.addEventListener('loadedmetadata', function() {
+        setHudStatus(getDefaultHudText());
+      }, { once: true });
+    } catch (e) {
+      setHudStatus('Sin permiso de cámara · Toca el disparador');
+    }
+  }
+
+  initStorage();
+  initCamera();
+})();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(() => console.log('Service Worker registrado'))
+      .catch((err) => console.error('Error registrando Service Worker:', err));
+  });
+}
+</script>
 </body>
 </html>
