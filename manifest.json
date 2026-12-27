@@ -1,0 +1,9 @@
+{
+  "name": "ApexDex - GT Telemetry",
+  "short_name": "ApexDex",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#060913",
+  "theme_color": "#00f0ff",
+  "lang": "es"
+}
