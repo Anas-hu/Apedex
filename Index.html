@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>ApexDex — GT Telemetry</title>
+<style>
+  :root {
+    --bg-primary: #060913;
+    --bg-surface: #0f1423;
+    --bg-card: rgba(15, 20, 35, 0.78);
+    --text-primary: #f0f4ff;
+    --text-secondary: #8b9bb4;
+    --accent-cyan: #00f0ff;
+    --accent-magenta: #ff007a;
+    --accent-lime: #10b981;
+    --accent-amber: #f59e0b;
+    --border-subtle: rgba(0, 240, 255, 0.18);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  body {
+    background-color: var(--bg-primary);
+    background-image: 
+      radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.08) 0%, transparent 60%),
+      repeating-linear-gradient(0deg, transparent, transparent 23px, rgba(0, 240, 255, 0.02) 24px);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding-bottom: 90px;
+  }
+
+  /* Micro-carbono sutil */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 16px 16px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app-container {
+    position: relative;
+    z-index: 1;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  /* Cabecera estilo Telemetría GT */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-logo {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 1.15rem;
+    color: #060913;
+    box-shadow: 0 0 16px rgba(0, 240, 255, 0.35);
+  }
+
+  .brand-title {
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  .brand-subtitle {
+    font-size: 0.72rem;
+    color: var(--accent-cyan);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .status-pills {
+    display: flex;
+    gap: 6px;
+  }
+
+  .pill {
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .pill.active {
+    background: rgba(16, 185, 129, 0.18);
+    color: var(--accent-lime);
+    border-color: rgba(16, 185, 129, 0.4);
+  }
+
+  /* Visor de cámara */
+  .camera-viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #000;
+    border: 1px solid var(--border-subtle);
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+    margin-bottom: 20px;
+  }
+
+  #videoFeed {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Capa superpuesta láser */
+  .laser-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .laser-beam {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+    box-shadow: 0 0 12px var(--accent-cyan);
+    animation: scanLaser 3s ease-in-out infinite alternate;
+  }
+
+  @keyframes scanLaser {
+    0% { top: 10%; opacity: 0.3; }
+    100% { top: 90%; opacity: 0.9; }
+  }
+
+  .corner-brackets {
+    position: absolute;
+    inset: 12px;
+    pointer-events: none;
+  }
+
+  .corner-brackets span {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-color: var(--accent-cyan);
+    border-style: solid;
+    opacity: 0.65;
+  }
+
+  .corner-brackets span:nth-child(1) { top: 0; left: 0; border-width: 3px 0 0 3px; border-radius: 8px 0 0 0; }
+  .corner-brackets span:nth-child(2) { top: 0; right: 0; border-width: 3px 3px 0 0; border-radius: 0 8px 0 0; }
+  .corner-brackets span:nth-child(3) { bottom: 0; right: 0; border-width: 0 3px 3px 0; border-radius: 0 0 8px 0; }
+  .corner-brackets span:nth-child(4) { bottom: 0; left: 0; border-width: 0 0 3px 3px; border-radius: 0 0 0 8px; }
+
+  /* Controles bajo cámara */
+  .camera-controls {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    align-items: center;
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 12px;
+    margin-bottom: 24px;
+  }
+
+  .pill-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    background: rgba(0, 240, 255, 0.08);
+    color: var(--accent-cyan);
+    transition: all 0.25s ease;
+  }
+
+  .pill-toggle.off-warn {
+    border-color: rgba(255, 184, 0, 0.9);
+    background: rgba(255, 152, 0, 0.24);
+    color: #ffd470;
+    box-shadow: 0 0 14px rgba(255, 184, 0, 0.35);
+  }
+
+  .shutter-btn {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fff, var(--accent-cyan));
+    border: 4px solid var(--bg-primary);
+    box-shadow: 0 0 24px rgba(0, 240, 255, 0.5);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .shutter-btn:active {
+    transform: scale(0.92);
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.75);
+  }
+
+  /* Selector modo captura */
+  .mode-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.45);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 20px;
+  }
+
+  .mode-option {
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    text-align: center;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .mode-option.active {
+    background: var(--accent-cyan);
+    color: var(--bg-primary);
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+  }
+
+  /* Tarjetas del Garaje */
+  .garage-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .filter-chip {
+    padding: 6px 14px;
+    border-radius: 99px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-secondary);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+  }
+
+  .filter-chip.active {
+    background: var(--accent-cyan);
+    color: var(--bg-primary);
+    border-color: var(--accent-cyan);
+  }
+
+  .car-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+
+  .car-card.unverified {
+    border-color: rgba(245, 158, 11, 0.4);
+  }
+
+  .card-img-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #000;
+  }
+
+  .car-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .card-header-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .card-body {
+    padding: 16px;
+  }
+
+  .car-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .car-meta {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+  }
+
+  .specs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 12px;
+    border-radius: 12px;
+  }
+
+  .spec-item {
+    font-size: 0.78rem;
+  }
+
+  .spec-label {
+    color: var(--text-secondary);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .spec-value {
+    font-weight: 700;
+    color: var(--accent-cyan);
+  }
+
+  /* Dock inferior flotante */
+  .floating-dock {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 32px);
+    max-width: 440px;
+    background: rgba(15, 20, 35, 0.88);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border-subtle);
+    border-radius: 99px;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-around;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+    z-index: 100;
+  }
+
+  .dock-btn {
+    flex: 1;
+    text-align: center;
+    padding: 8px 4px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+
+  .dock-btn.active {
+    color: var(--accent-cyan);
+  }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- Cabecera GT Telemetry -->
+  <header>
+    <div class="brand-group">
+      <div class="brand-logo">AD</div>
+      <div>
+        <div class="brand-title">ApexDex</div>
+        <div class="brand-subtitle">GT Telemetry HUD</div>
+      </div>
+    </div>
+    <div class="status-pills">
+      <span class="pill active" id="gpsStatus">ONLINE</span>
+      <span class="pill" id="aiStatus">VISION AI</span>
+    </div>
+  </header>
+
+  <!-- Visor de Cámara -->
+  <div class="camera-viewport">
+    <video id="videoFeed" autoplay playsinline muted></video>
+    <div class="laser-overlay">
+      <div class="laser-beam"></div>
+      <div class="corner-brackets">
+        <span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controles de Captura -->
+  <div class="camera-controls">
+    <button class="pill-toggle active" id="antiFakeToggle">
+      <span id="antiFakeIndicator">✓ ANTI-FAKE ON</span>
+    </button>
+    <button class="shutter-btn" id="shutterBtn"></button>
+    <button class="pill-toggle" id="torchToggle">LINTR</button>
+  </div>
+
+  <!-- Selector Modo Auto / Manual -->
+  <div class="mode-selector">
+    <button class="mode-option active" id="modeManual">Manual (Clic)</button>
+    <button class="mode-option" id="modeAuto">Auto-Detección</button>
+  </div>
+
+  <!-- Garaje / Lista de Coches -->
+  <section class="garage-section">
+    <div class="filter-bar">
+      <button class="filter-chip active" data-filter="all">Todas</button>
+      <button class="filter-chip" data-filter="verified">Verificadas</button>
+      <button class="filter-chip" data-filter="unverified">Sin Anti-Fake</button>
+    </div>
+    <div id="garageList">
+      <!-- Las tarjetas se generan dinámicamente aquí -->
+    </div>
+  </section>
+</div>
+
+<!-- Dock Inferior Flotante -->
+<nav class="floating-dock">
+  <button class="dock-btn active" data-tab="garage">Garaje</button>
+  <button class="dock-btn" data-tab="duels">Duelos</button>
+  <button class="dock-btn" data-tab="quiz">Quiz</button>
+  <button class="dock-btn" data-tab="stats">Stats</button>
+  <button class="dock-btn" data-tab="backup">Backups</button>
+</nav>
+
+<script>
+(function() {
+  'use strict';
+
+  // Lógica principal de tu aplicación ApexDex
+  console.log('ApexDex GT Telemetry inicializado');
+  
+  // Asignación simple de listener para el toggle de Anti-Fake
+  const antiFakeBtn = document.getElementById('antiFakeToggle');
+  const antiFakeIndicator = document.getElementById('antiFakeIndicator');
+  let antiFakeActive = true;
+
+  if (antiFakeBtn) {
+    antiFakeBtn.addEventListener('click', function() {
+      antiFakeActive = !antiFakeActive;
+      if (antiFakeActive) {
+        antiFakeBtn.classList.remove('off-warn');
+        antiFakeBtn.classList.add('active');
+        antiFakeIndicator.textContent = '✓ ANTI-FAKE ON';
+      } else {
+        antiFakeBtn.classList.remove('active');
+        antiFakeBtn.classList.add('off-warn');
+        antiFakeIndicator.textContent = '⚠ ANTI-FAKE OFF';
+      }
+    });
+  }
+
+  // Acceso a la cámara
+  async function initCamera() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
+      });
+      const video = document.getElementById('videoFeed');
+      if (video) {
+        video.srcObject = stream;
+      }
+    } catch (e) {
+      console.warn('Cámara no disponible, usando modo simulación.', e);
+    }
+  }
+
+  initCamera();
+})();
+</script>
+</body>
+</html>
