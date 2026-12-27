@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>ApexDex — GT Telemetry</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00f0ff">
+  <title>ApexDex — GT Telemetry</title>
 <style>
   :root {
     --bg-primary: #060913;
@@ -25,7 +27,6 @@
     user-select: none;
     -webkit-user-select: none;
   }
-
   body {
     background-color: var(--bg-primary);
     background-image: 
@@ -544,5 +545,14 @@
   initCamera();
 })();
 </script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => console.log('Service Worker registrado'))
+        .catch((err) => console.error('Error registrando Service Worker:', err));
+    });
+  }
+  </script>
 </body>
 </html>
