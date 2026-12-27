@@ -501,50 +501,280 @@
 </nav>
 
 <script>
-(function() {
-  'use strict';
+  (function() {
+    'use strict';
 
-  // Lógica principal de tu aplicación ApexDex
-  console.log('ApexDex GT Telemetry inicializado');
-  
-  // Asignación simple de listener para el toggle de Anti-Fake
-  const antiFakeBtn = document.getElementById('antiFakeToggle');
-  const antiFakeIndicator = document.getElementById('antiFakeIndicator');
-  let antiFakeActive = true;
+    console.log('ApexDex GT Telemetry inicializado');
 
-  if (antiFakeBtn) {
-    antiFakeBtn.addEventListener('click', function() {
-      antiFakeActive = !antiFakeActive;
-      if (antiFakeActive) {
-        antiFakeBtn.classList.remove('off-warn');
-        antiFakeBtn.classList.add('active');
-        antiFakeIndicator.textContent = '✓ ANTI-FAKE ON';
-      } else {
-        antiFakeBtn.classList.remove('active');
-        antiFakeBtn.classList.add('off-warn');
-        antiFakeIndicator.textContent = '⚠ ANTI-FAKE OFF';
+    const STORAGE_KEY = 'apexdex_garage_v1';
+    let antiFakeActive = true;
+    let currentFilter = 'all';
+
+    const defaultCars = [
+      { id: 1, name: 'Porsche 911 GT3 RS', year: 2024, power: '525 CV', verified: true, score: 96 },
+      { id: 2, name: 'Nissan GT-R NISMO', year: 2024, power: '600 CV', verified: true, score: 94 },
+      { id: 3, name: 'BMW M4 CSL', year: 2023, power: '550 CV', verified: false, score: 89 }
+    ];
+
+    function loadCars() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {
+        console.warn('Error leyendo localStorage:', e);
       }
-    });
-  }
-
-  // Acceso a la cámara
-  async function initCamera() {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
-      });
-      const video = document.getElementById('videoFeed');
-      if (video) {
-        video.srcObject = stream;
-      }
-    } catch (e) {
-      console.warn('Cámara no disponible, usando modo simulación.', e);
+      return defaultCars.slice();
     }
-  }
 
-  initCamera();
-})();
+    function saveCars(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {
+        console.warn('Error guardando en localStorage:', e);
+      }
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let cars = loadCars();
+
+    // 1. Toggle Anti-Fake
+    const antiFakeBtn = document.getElementById('antiFakeToggle');
+    const antiFakeIndicator = document.getElementById('antiFakeIndicator');
+
+    if (antiFakeBtn) {
+      antiFakeBtn.addEventListener('click', function() {
+        antiFakeActive = !antiFakeActive;
+        if (antiFakeActive) {
+          antiFakeBtn.classList.remove('off-warn');
+          antiFakeBtn.classList.add('active');
+          if (antiFakeIndicator) antiFakeIndicator.textContent = '✓ ANTI-FAKE ON';
+        } else {
+          antiFakeBtn.classList.remove('active');
+          antiFakeBtn.classList.add('off-warn');
+          if (antiFakeIndicator) antiFakeIndicator.textContent = '⚠ ANTI-FAKE OFF';
+        }
+      });
+    }
+
+    // 2. Filtros y tarjetas del garaje
+    const garageSection = document.querySelector('.garage-section');
+    const garageList = document.getElementById('garageList');
+    const filterButtons = document.querySelectorAll('.filter-chip');
+
+    function renderGarage() {
+      if (!garageList) return;
+
+      const filtered = cars.filter((car) => {
+        if (currentFilter === 'verified') return car.verified;
+        if (currentFilter === 'unverified') return !car.verified;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        garageList.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-secondary);background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:14px;margin-top:12px;">No hay coches en este filtro.</div>';
+        return;
+      }
+
+      garageList.innerHTML = filtered.map((car) => {
+        const badgeColor = car.verified ? 'var(--accent-lime)' : 'var(--accent-amber)';
+        const badgeText = car.verified ? '✓ Verificada' : '⚠ Sin Anti-Fake';
+        return (
+          '<article style="background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:14px;padding:14px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;">' +
+            '<div>' +
+              '<div style="font-weight:700;font-size:1rem;color:var(--text-primary);">' + escapeHtml(car.name) + '</div>' +
+              '<div style="font-size:0.82rem;color:var(--text-secondary);margin-top:4px;">' + escapeHtml(car.year) + ' · ' + escapeHtml(car.power) + ' · Índice ' + escapeHtml(car.score) + '</div>' +
+            '</div>' +
+            '<span style="font-size:0.72rem;font-weight:700;color:' + badgeColor + ';border:1px solid ' + badgeColor + ';border-radius:999px;padding:4px 8px;white-space:nowrap;">' + badgeText + '</span>' +
+          '</article>'
+        );
+      }).join('');
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', function() {
+        filterButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.getAttribute('data-filter') || 'all';
+        renderGarage();
+      });
+    });
+
+    // 3. Vistas dinámicas para Duelos, Quiz, Stats y Backups
+    const tabPanel = document.createElement('section');
+    tabPanel.id = 'dynamicTabPanel';
+    tabPanel.style.display = 'none';
+    tabPanel.style.marginTop = '12px';
+
+    if (garageSection && garageSection.parentNode) {
+      garageSection.parentNode.insertBefore(tabPanel, garageSection.nextSibling);
+    }
+
+    const panelCardStyle = 'background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:16px;padding:16px;color:var(--text-primary);';
+    const actionBtnStyle = 'margin-top:10px;padding:10px 14px;border-radius:10px;border:1px solid var(--accent-cyan);background:rgba(0,240,255,0.12);color:var(--text-primary);font-weight:600;cursor:pointer;';
+
+    function renderTab(tab) {
+      if (!garageSection || !tabPanel) return;
+
+      if (tab === 'garage') {
+        garageSection.style.display = '';
+        tabPanel.style.display = 'none';
+        renderGarage();
+        return;
+      }
+
+      garageSection.style.display = 'none';
+      tabPanel.style.display = 'block';
+
+      if (tab === 'duels') {
+        if (cars.length < 2) {
+          tabPanel.innerHTML = '<div style="' + panelCardStyle + '"><h3 style="margin-bottom:8px;">Duelos</h3><p style="color:var(--text-secondary);">Necesitas al menos 2 coches en el garaje para comparar.</p></div>';
+          return;
+        }
+        const a = cars[0];
+        const b = cars[1];
+        const winner = a.score >= b.score ? a.name : b.name;
+        tabPanel.innerHTML =
+          '<div style="' + panelCardStyle + '">' +
+            '<h3 style="margin-bottom:10px;color:var(--accent-cyan);">Duelo rápido</h3>' +
+            '<div style="display:flex;justify-content:space-between;gap:10px;font-size:0.9rem;">' +
+              '<div><strong>' + escapeHtml(a.name) + '</strong><br><span style="color:var(--text-secondary);">' + escapeHtml(a.power) + ' · ' + escapeHtml(a.score) + ' pts</span></div>' +
+              '<div style="align-self:center;color:var(--accent-magenta);font-weight:700;">VS</div>' +
+              '<div style="text-align:right;"><strong>' + escapeHtml(b.name) + '</strong><br><span style="color:var(--text-secondary);">' + escapeHtml(b.power) + ' · ' + escapeHtml(b.score) + ' pts</span></div>' +
+            '</div>' +
+            '<p style="margin-top:12px;color:var(--accent-lime);font-size:0.88rem;">Ventaja actual: ' + escapeHtml(winner) + '</p>' +
+          '</div>';
+      } else if (tab === 'quiz') {
+        if (!cars.length) {
+          tabPanel.innerHTML = '<div style="' + panelCardStyle + '"><h3 style="margin-bottom:8px;">Quiz GT</h3><p style="color:var(--text-secondary);">Añade coches al garaje para activar el quiz.</p></div>';
+          return;
+        }
+        tabPanel.innerHTML =
+          '<div style="' + panelCardStyle + '">' +
+            '<h3 style="margin-bottom:8px;color:var(--accent-cyan);">Quiz GT</h3>' +
+            '<p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:10px;">¿Qué modelo tiene mayor puntuación en tu garaje actual?</p>' +
+            '<div id="quizOptions" style="display:flex;flex-direction:column;gap:8px;"></div>' +
+            '<p id="quizFeedback" style="margin-top:10px;font-size:0.86rem;"></p>' +
+          '</div>';
+
+        const bestCar = cars.reduce((best, c) => (c.score > best.score ? c : best), cars[0]);
+        const quizOptions = document.getElementById('quizOptions');
+        const quizFeedback = document.getElementById('quizFeedback');
+
+        if (quizOptions && bestCar) {
+          cars.slice(0, 3).forEach((c) => {
+            const optBtn = document.createElement('button');
+            optBtn.type = 'button';
+            optBtn.textContent = c.name;
+            optBtn.style.cssText = 'padding:10px 12px;border-radius:10px;border:1px solid var(--border-subtle);background:rgba(255,255,255,0.04);color:var(--text-primary);text-align:left;cursor:pointer;';
+            optBtn.addEventListener('click', function() {
+              if (!quizFeedback) return;
+              if (c.id === bestCar.id) {
+                quizFeedback.style.color = 'var(--accent-lime)';
+                quizFeedback.textContent = '✓ Correcto: ' + bestCar.name + ' (' + bestCar.score + ' pts).';
+              } else {
+                quizFeedback.style.color = 'var(--accent-amber)';
+                quizFeedback.textContent = 'Casi: el líder es ' + bestCar.name + ' (' + bestCar.score + ' pts).';
+              }
+            });
+            quizOptions.appendChild(optBtn);
+          });
+        }
+      } else if (tab === 'stats') {
+        const total = cars.length;
+        const verifiedCount = cars.filter((c) => c.verified).length;
+        const avgScore = total ? Math.round(cars.reduce((sum, c) => sum + c.score, 0) / total) : 0;
+        tabPanel.innerHTML =
+          '<div style="' + panelCardStyle + '">' +
+            '<h3 style="margin-bottom:10px;color:var(--accent-cyan);">Estadísticas</h3>' +
+            '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;">' +
+              '<div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.03);"><div style="font-size:1.3rem;font-weight:700;">' + total + '</div><div style="font-size:0.75rem;color:var(--text-secondary);">Coches</div></div>' +
+              '<div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.03);"><div style="font-size:1.3rem;font-weight:700;color:var(--accent-lime);">' + verifiedCount + '</div><div style="font-size:0.75rem;color:var(--text-secondary);">Verificados</div></div>' +
+              '<div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.03);"><div style="font-size:1.3rem;font-weight:700;color:var(--accent-cyan);">' + avgScore + '</div><div style="font-size:0.75rem;color:var(--text-secondary);">Media</div></div>' +
+            '</div>' +
+          '</div>';
+      } else if (tab === 'backup') {
+        tabPanel.innerHTML =
+          '<div style="' + panelCardStyle + '">' +
+            '<h3 style="margin-bottom:8px;color:var(--accent-cyan);">Backups</h3>' +
+            '<p style="font-size:0.86rem;color:var(--text-secondary);">Guarda o restaura los coches de tu garaje.</p>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+              '<button type="button" id="btnExportBackup" style="' + actionBtnStyle + '">Descargar JSON</button>' +
+              '<button type="button" id="btnResetDemo" style="margin-top:10px;padding:10px 14px;border-radius:10px;border:1px solid var(--accent-amber);background:rgba(245,158,11,0.12);color:var(--text-primary);font-weight:600;cursor:pointer;">Restaurar ejemplo</button>' +
+            '</div>' +
+            '<p id="backupStatus" style="margin-top:10px;font-size:0.82rem;color:var(--accent-lime);"></p>' +
+          '</div>';
+
+        const exportBtn = document.getElementById('btnExportBackup');
+        const resetBtn = document.getElementById('btnResetDemo');
+        const backupStatus = document.getElementById('backupStatus');
+
+        if (exportBtn) {
+          exportBtn.addEventListener('click', function() {
+            const blob = new Blob([JSON.stringify(cars, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'apexdex-backup.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            if (backupStatus) backupStatus.textContent = '✓ Copia apexdex-backup.json generada.';
+          });
+        }
+
+        if (resetBtn) {
+          resetBtn.addEventListener('click', function() {
+            cars = defaultCars.slice();
+            saveCars(cars);
+            if (backupStatus) backupStatus.textContent = '✓ Datos de ejemplo restaurados.';
+          });
+        }
+      }
+
+      tabPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    const dockButtons = document.querySelectorAll('.dock-btn');
+    dockButtons.forEach((btn) => {
+      btn.addEventListener('click', function() {
+        dockButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.getAttribute('data-tab') || 'garage';
+        renderTab(tab);
+      });
+    });
+
+    renderGarage();
+
+    // 4. Acceso a la cámara
+    async function initCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
+        });
+        const video = document.getElementById('videoFeed');
+        if (video) {
+          video.srcObject = stream;
+        }
+      } catch (e) {
+        console.warn('Cámara no disponible, usando modo simulación.', e);
+      }
+    }
+
+    initCamera();
+  })();
 </script>
+
   <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
